@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#173a28">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pippin's Hunt">
+<title>Pippin's Mushroom Hunt</title>
+<meta name="claude:search" content="A woodland mushroom-foraging game. You walk through illustrated beechwoods, meadows, heaths and winter hedgerows with Pippin, a black and white springer spaniel who sniffs out hidden finds, and decide which mushrooms go in the basket and which to leave. Includes a field guide of edible and poisonous fungi. Like a nature quiz crossed with a storybook adventure. It opens with a wrapped Christmas present to unwrap and a gift card, and includes a café latte-art challenge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ea,#101a14);--panel:light-dark(#ffffff,#1a2a20);--ink:light-dark(#1d2a22,#eaf0e7);--soft:light-dark(#566358,#a9b8ab);--line:light-dark(#dcd8cb,#2e4234);--wood:#173a28;--red:#d8402a;--gold:#f2b632;--ok:light-dark(#257a43,#5cc47f);--bad:light-dark(#b3261e,#ff7a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:700 16px Nunito,sans-serif;min-height:44px;padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.pri{background:var(--wood);color:#fff;border-color:var(--wood)}
+button:disabled{opacity:.45;cursor:default}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* Web app: keep content clear of the notch and home bar */
+header{padding-top:env(safe-area-inset-top)}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
+.modal{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#gift{padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:10px;max-width:520px;margin:0 auto;padding:10px 10px 10px 12px;border-radius:16px;background:#173a28;color:#f6f1e1;box-shadow:0 8px 24px #0006;font:600 15px/1.35 Nunito,system-ui,sans-serif}
+#inst[hidden]{display:none}
+#inst img{width:40px;height:40px;border-radius:10px;flex:none}
+#inst p{margin:0;flex:1}
+#inst b{color:#f2b632}
+#inst button{min-height:44px;border-radius:12px;font:800 15px Nunito,sans-serif;cursor:pointer}
+#instGo{background:#f2b632;color:#1d2a22;border:0;padding:0 16px}
+#instX{background:transparent;color:#f6f1e1;border:1px solid #ffffff55;width:44px;padding:0}
+</style>
+</head>
+<body>
+<style>
+html.gifting,html.gifting body{overflow:hidden;height:100%}
+#gift{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,5vh,40px);padding:24px 16px;background:radial-gradient(circle at 50% 38%,#2f7048,#173a28 55%,#0c2216);color:#fff;overscroll-behavior:contain;overflow:hidden;transition:opacity .8s}
+#gift.bye{opacity:0;pointer-events:none}
+#gsnow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gtop{position:relative;text-align:center;transition:opacity .4s}
+.gtop h2{font:700 clamp(32px,8.5vw,48px)/1.1 'Mountains of Christmas',Fredoka,serif;margin:0;color:#fff}
+.gtop p{margin:6px 0 0;font-weight:800;font-size:17px;color:#ffe9a8}
+#gift.opened .gtop{opacity:0}
+#gbox{--w:min(62vw,270px);position:relative;width:var(--w);height:calc(var(--w)*.95);background:none;border:0;padding:0;min-height:0;cursor:pointer;animation:wob 4.5s ease-in-out 1s infinite;transform-origin:50% 100%;-webkit-tap-highlight-color:transparent}
+#gbox::after{content:'';position:absolute;left:4%;right:4%;bottom:-5%;height:8%;background:#0005;border-radius:50%;z-index:-1;transition:opacity .4s}
+@keyframes wob{0%,76%,100%{transform:rotate(0)}80%{transform:rotate(-4deg)}84%{transform:rotate(3.5deg)}88%{transform:rotate(-2.5deg)}92%{transform:rotate(1.5deg)}}
+#gift.opened #gbox{animation:none}#gift.opened #gbox::after{opacity:0}
+.gh{position:absolute;bottom:0;width:50%;height:70%;background:radial-gradient(circle,#fbf4e2 0 5px,transparent 6px) 0 0/30px 30px,radial-gradient(circle,#fbf4e2 0 3px,transparent 4px) 15px 15px/30px 30px,#c8261b;transition:transform .9s cubic-bezier(.5,-.2,.7,1) .35s,opacity .9s .35s}
+.gxl{left:0;border-radius:8px 0 0 8px}.gxr{right:0;border-radius:0 8px 8px 0;box-shadow:inset -10px 0 0 #0002}
+.gh::before{content:'';position:absolute;left:0;right:0;top:42%;height:13%;background:linear-gradient(#ffe07a,#e0a91f)}
+.gxl::after,.gxr::after{content:'';position:absolute;top:0;bottom:0;width:9%;background:linear-gradient(90deg,#f6cf4f,#e3ac22)}
+.gxl::after{right:0}.gxr::after{left:0}
+.glid{position:absolute;top:13%;left:-5%;width:110%;height:19%;background:radial-gradient(circle,#fbf4e2 0 4px,transparent 5px) 6px 4px/26px 26px,#b51f15;border-radius:7px;box-shadow:0 5px 0 #0003;z-index:2;transition:transform 1s cubic-bezier(.3,.6,.4,1) .15s}
+.glid::after{content:'';position:absolute;top:0;bottom:0;left:50%;width:16.4%;transform:translateX(-50%);background:linear-gradient(90deg,#ffe07a,#e0a91f)}
+.gbow{position:absolute;top:0;left:50%;width:52%;height:20%;transform:translateX(-50%);z-index:3;transition:transform .8s cubic-bezier(.3,.6,.4,1),opacity .8s}
+.gbow i{position:absolute;display:block}
+.gbow .lp{bottom:-12%;width:50%;height:115%;border:clamp(6px,2.4vw,9px) solid #f4c430;border-radius:50%/60% 60% 40% 40%}
+.gbow .l{left:3%;transform:rotate(-22deg);transform-origin:100% 100%}.gbow .r{right:3%;transform:rotate(22deg);transform-origin:0 100%}
+.gbow .k{left:50%;bottom:-22%;width:22%;height:46%;transform:translateX(-50%);background:radial-gradient(circle at 40% 35%,#ffe58a,#d49a12);border-radius:40%}
+.gtag{position:absolute;left:-30%;top:14%;width:60%;padding:12px 4px 8px;background:#fff6dc;color:#173a28;font:700 clamp(13px,3.6vw,16px)/1.1 'Mountains of Christmas',serif;text-align:center;border-radius:5px;transform:rotate(-16deg);box-shadow:0 3px 6px #0005;z-index:1}
+.gtag::before{content:'';position:absolute;top:4px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#173a28}
+.gtag::after{content:'';position:absolute;top:6px;left:56%;width:72%;height:2px;background:#f4c430;transform-origin:0 50%;transform:rotate(-24deg)}
+#gift.opened .gbow{transform:translate(calc(-50% - 30vw),-80vh) rotate(-500deg);opacity:0}
+#gift.opened .glid{transform:translate(38vw,-90vh) rotate(420deg)}
+#gift.opened .gxl{transform:translate(-60vw,30vh) rotate(-40deg);opacity:0}
+#gift.opened .gxr{transform:translate(60vw,30vh) rotate(40deg);opacity:0}
+.gcard{position:absolute;left:50%;top:50%;width:min(88vw,400px);max-height:calc(100% - 32px);overflow:auto;transform:translate(-50%,-50%) scale(.5);opacity:0;transition:transform .55s cubic-bezier(.2,1.5,.4,1),opacity .3s;background:#fffaf0;color:#2a1a12;border-radius:18px;padding:20px 22px 22px;text-align:center;box-shadow:0 0 0 6px #fffaf0,0 0 0 9px #f4c430,0 24px 50px #0007}
+.gcard.pop{transform:translate(-50%,-50%) scale(1);opacity:1}
+.gcard svg{width:150px;height:auto;display:block;margin:0 auto 4px}
+.gcard h2{font:700 clamp(36px,9.5vw,48px)/1.05 'Mountains of Christmas',Fredoka,serif;color:#b3171c;margin:0 0 12px}
+.gcard p{margin:0 0 12px;font-size:17px}
+.gcard .sig{font:700 28px/1 'Mountains of Christmas',Fredoka,serif;color:#1e6a3c;margin-bottom:16px}
+.gcard .what{font-size:14px;color:#6b5a4c;border-top:1px dashed #d8c7a8;padding-top:12px}
+#gopen{width:100%;min-height:52px;border:0;border-radius:999px;background:#173a28;color:#fff;font:800 18px Nunito,system-ui,sans-serif;box-shadow:0 4px 0 #0c2216;margin-top:4px}
+#gift.rm .gtop,#gift.rm #gbox{display:none}
+.wrapup{background:none;border:0;color:var(--soft);text-decoration:underline;min-height:44px;padding:0 4px;font-size:14px;font-weight:600}
+</style>
+<div id="gift" hidden role="dialog" aria-modal="true" aria-label="A Christmas present for Vicky">
+  <canvas id="gsnow" aria-hidden="true"></canvas>
+  <div class="gtop"><h2>Something's sniffing about for Vicky…</h2><p>Tap to unwrap</p></div>
+  <button id="gbox" aria-label="Unwrap your present">
+    <span class="gh gxl"><span class="gtag">To Vicky,<br>love Gem</span></span><span class="gh gxr"></span>
+    <span class="glid"></span>
+    <span class="gbow"><i class="lp l"></i><i class="lp r"></i><i class="k"></i></span>
+  </button>
+  <div class="gcard" id="gcard" hidden>
+    <svg id="gPip" viewBox="-60 -72 126 76" aria-hidden="true"></svg>
+    <h2>Merry Christmas, Vicky!</h2>
+    <p>A woodland walk for you and Pippin, all year round. Pippin sniffs out the hidden finds; you decide what goes in the basket and what stays in the woods.</p>
+    <div class="sig">Love Gem</div>
+    <p class="what">Pippin's Mushroom Hunt: seven Oxfordshire walks, a field guide, Baxter, and a café stop with latte art.</p>
+    <button id="gopen">Off for a walk with Pippin</button>
+  </div>
+</div>
+<script>try{if(localStorage.getItem('pippinHunt.unwrapped')!=='1')throw 0}catch(e){document.documentElement.classList.add('gifting');document.getElementById('gift').hidden=false}</script>
+
+<style>
+header{background:var(--wood);color:#f6f1e1}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px;flex-wrap:wrap}
+header h1{font-size:clamp(24px,5vw,34px);color:#f6f1e1}
+header h1 span{color:var(--gold)}
+header nav{display:flex;gap:8px}
+header nav button{background:transparent;color:#f6f1e1;border-color:rgba(255,255,255,.3);min-height:40px;padding:6px 14px}
+header nav button[aria-current=true]{background:var(--gold);color:#1d2a22;border-color:var(--gold)}
+</style>
+<header><div class="wrap">
+  <h1>Pippin's <span>Mushroom Hunt</span></h1>
+  <nav><button id="navMap" aria-current="true">Walks</button><button id="navGuide">Field guide</button><button id="navCafe">Café</button></nav>
+</div></header>
+
+<style>
+#home .hero{background:var(--wood);color:#f6f1e1;padding-bottom:28px}
+#home .hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+#home .hero svg{width:100%;height:auto;border-radius:18px;display:block}
+.gift{background:#f6f1e1;color:#1d2a22;border-radius:18px;padding:20px 22px;position:relative}
+.gift h2{font-size:clamp(28px,5vw,42px);color:var(--red)}
+.gift p{margin:.6em 0 0}
+.gift .sig{font-family:Fredoka,sans-serif;font-size:20px;color:var(--wood)}
+@media(max-width:760px){#home .hero .wrap{grid-template-columns:minmax(0,1fr)}}
+#walks{padding-block:26px}
+#walks h2{font-size:28px;margin-bottom:4px}
+#walks>p{margin:0 0 16px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.walk{all:unset;cursor:pointer;background:var(--panel);border:2px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.walk:hover{border-color:var(--gold)}
+.walk:focus-visible{outline:3px solid var(--gold)}
+.walk>svg{display:block;width:100%;height:auto}
+.walk div{padding:10px 14px 14px}
+.walk h3{font-size:21px}
+.walk small{display:block;color:var(--soft);font-size:14px;margin-top:4px}
+.stars{display:flex;gap:3px;margin-top:8px}
+.safe{margin-top:22px;padding:16px 18px;border-radius:14px;background:var(--panel);border:2px solid var(--line);font-size:15px}
+.safe b{color:var(--bad)}
+</style>
+<main id="home">
+  <section class="hero"><div class="wrap">
+    <svg id="heroArt" viewBox="0 0 640 400" role="img" aria-label="Pippin the springer spaniel sitting beside a basket in an autumn beechwood"></svg>
+    <div class="gift">
+      <h2>Happy Christmas, Vicky!</h2>
+      <p>A woodland walk for you and Pippin, all year round. Pippin sniffs out the hidden finds; you decide what goes in the basket and what stays in the woods.</p>
+      <p class="sig">With love from Gem x</p>
+    </div>
+  </div></section>
+  <section id="walks" class="wrap">
+    <h2>Choose a walk</h2>
+    <p>Seven walks around Oxfordshire, from spring in the woods to a frosty December hedgerow, including Bernwood Forest.</p>
+    <div class="grid" id="walkGrid"></div>
+    <p class="safe"><b>Just a game.</b> Never eat a wild mushroom because a game, an app or a photo says it's safe: check every find with an experienced forager or a good field guide, and if in doubt, leave it out. Pippin sniffs but never eats, as many wild mushrooms are poisonous to dogs too. Follow the Countryside Code, ask the landowner's permission and pick only a little for your own use.</p>
+    <p style="text-align:center;margin:10px 0 0"><button class="wrapup" id="rewrap">Wrap the present up again</button></p>
+  </section>
+</main>
+
+<style>
+#walk{display:none;padding-bottom:28px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 0}
+.bar h2{font-size:clamp(22px,4.5vw,30px);flex:1 1 220px}
+.bar h2 small{display:block;font:600 15px Nunito,sans-serif;color:var(--soft);margin-top:4px}
+.stat{display:flex;gap:16px;font-weight:800;flex-wrap:wrap}
+.stat span{display:flex;align-items:center;gap:6px}
+.stage{position:relative;border-radius:18px;overflow:hidden;border:3px solid var(--wood);background:#cfe3c6}
+#scene{display:block;width:100%;height:auto;touch-action:manipulation}
+@media(max-width:600px){.stage{overflow-x:auto;overscroll-behavior-x:contain}#scene{width:640px;max-width:none}}
+#scene .m,#scene .pile{cursor:pointer}
+#scene .m.done{opacity:.5}
+#scene .m:focus,#scene .pile:focus{outline:none}
+#scene .m:not(.done):hover .sh,#scene .m:focus .sh{filter:drop-shadow(0 0 6px #fff6b0)}
+#scene .hid{display:none}
+#scene .pop{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+#pipPos{transition:transform .8s ease-in-out}
+.tail{transform-box:fill-box;transform-origin:90% 85%;animation:wag .28s ease-in-out infinite alternate}
+@keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+.moving .bob{animation:bob .2s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-4px)}}
+.sniff .nose{animation:sniff .15s infinite alternate}
+@keyframes sniff{to{transform:translate(1px,-1px)}}
+.say{display:flex;gap:12px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:12px;min-height:60px}
+.say svg{flex:none}
+.say p{margin:0;font-weight:600}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.tools .pri{flex:1 1 200px}
+</style>
+<main id="walk" class="wrap">
+  <div class="bar">
+    <h2 id="wTitle">Walk<small id="wSub"></small></h2>
+    <div class="stat"><span id="sScore">0 pts</span><span id="sBasket">Basket 0</span><span id="sLeft">0 to find</span></div>
+  </div>
+  <div class="stage" id="stage"></div>
+  <div class="say"><svg width="48" height="48" viewBox="18 -66 48 48" aria-hidden="true" id="sayFace"></svg><p id="sayTxt" aria-live="polite">Tap a mushroom to take a closer look.</p></div>
+  <div class="tools">
+    <button class="pri" id="bSniff">Pippin, sniff!</button>
+    <button id="bBack">Back to the walks</button>
+  </div>
+</main>
+
+<style>
+#cafe{display:none;padding-bottom:28px}
+.cafeTop{background:#5b3a26;color:#fbefdc}
+.cafeTop .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center;padding-block:18px}
+.cafeTop svg{width:100%;height:auto;border-radius:16px;display:block}
+.cafeTop h2{font-size:clamp(28px,5vw,40px);color:#f6c76b}
+.cafeTop p{margin:.5em 0 0}
+.cafeSay{background:rgba(0,0,0,.25);border-radius:12px;padding:8px 12px;font-weight:700;color:#fbefdc}
+#cafeArt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#cafeArt [role=button]:focus{outline:none}
+#jar.on .jarGlass{stroke:#f6c76b;stroke-width:4}
+#jar.on{animation:jig .6s ease-in-out infinite alternate}
+@keyframes jig{to{transform:translateY(-3px)}}
+.hopper.happy{transform-box:fill-box;transform-origin:50% 100%;animation:hop .35s ease-out 3 alternate}
+@keyframes hop{to{transform:translateY(-10px)}}
+@media(max-width:700px){.cafeTop .wrap{grid-template-columns:minmax(0,1fr)}}
+.latte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start;padding-top:20px}
+@media(max-width:700px){.latte{grid-template-columns:minmax(0,1fr)}}
+.cupBox{position:relative;max-width:420px;width:100%;margin:0 auto;aspect-ratio:1}
+.cupBox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border-radius:50%}
+.cupBox,.cupBox canvas,#stage,#scene{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body.pouring{-webkit-user-select:none;user-select:none}
+#lGuide{pointer-events:none}
+.ctrl h3{font-size:24px}
+.ctrl p{margin:.4em 0 0;color:var(--soft)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chips button[aria-pressed=true]{background:#5b3a26;color:#fff;border-color:#5b3a26}
+.cupCol{max-width:420px;width:100%;margin:0 auto}
+.jugCtl{display:flex;gap:8px;align-items:center;margin-top:12px}.jugCtl span,.lvl span{font-weight:800;width:2.6em}
+.jugCtl button{flex:1;min-height:52px}.jugCtl button[aria-pressed=true]{background:#5b3a26;color:#fff;border-color:#5b3a26}
+.lvl{display:flex;gap:8px;align-items:center;margin-top:10px}
+.jug{position:relative;flex:1;height:16px;border-radius:99px;background:var(--line);overflow:hidden}
+.jug b{position:absolute;left:40%;top:0;bottom:0;width:3px;background:#5b3a26}
+.tip{margin:10px 0 0;font-weight:700;min-height:3em}
+.steps{margin:10px 0 0;padding-left:1.3em}.steps li{margin:4px 0}
+.jug i{display:block;height:100%;width:0;background:#c79a62}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1 1 130px}
+.lres{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--panel);border:2px solid var(--line)}
+.lres h3{font-size:24px}
+.lres .stars{margin:6px 0}
+label.tog{display:flex;gap:8px;align-items:center;font-weight:700;margin-bottom:12px;min-height:44px}
+label.tog input{width:22px;height:22px}
+</style>
+<main id="cafe">
+  <section class="cafeTop"><div class="wrap">
+    <svg id="cafeArt" viewBox="0 0 600 340" role="group" aria-label="A cosy café with fairy lights, two lattes, a treat jar, and Pippin and Baxter by the table"></svg>
+    <div><h2>The Woodland Café</h2><p id="cafeIntro">Muddy boots by the door, two tired dogs under the table and a latte on order. Today, you're the barista.</p><p class="cafeSay" id="cafeSay" aria-live="polite">Tap the treat jar on the counter, then tap a dog to give them a biscuit.</p></div>
+  </div></section>
+  <section class="wrap latte">
+    <div class="cupCol"><div class="cupBox"><canvas id="lCup" width="640" height="640" aria-label="Coffee cup: press and drag to pour milk"></canvas><canvas id="lGuide" width="640" height="640" aria-hidden="true"></canvas></div>
+    <div class="jugCtl"><span>Jug</span><button id="jHigh" aria-pressed="true">High: mix</button><button id="jLow" aria-pressed="false">Low: draw</button></div>
+    <div class="lvl"><span>Cup</span><div class="jug"><i id="lJug"></i><b></b></div></div>
+    <p class="tip" id="lTip" aria-live="polite"></p></div>
+    <div class="ctrl">
+      <h3>Latte art challenge</h3>
+      <p>Press and hold on the cup to pour, just like a barista: pour high to mix, then lower the jug to draw with the foam.</p>
+      <ol class="steps" id="lSteps"></ol>
+      <div class="chips" id="lShapes"><button data-s="heart" aria-pressed="true">Heart</button><button data-s="tulip" aria-pressed="false">Tulip</button><button data-s="rosetta" aria-pressed="false">Rosetta</button><button data-s="swan" aria-pressed="false">Swan</button><button data-s="free" aria-pressed="false">Freestyle</button></div>
+      <label class="tog" id="lTog"><input type="checkbox" id="lShow" checked> Show the pattern guide</label>
+      
+      <div class="row"><button class="pri" id="lServe">Serve it</button><button id="lReset">Start again</button></div>
+      <div class="lres" id="lRes" hidden></div>
+    </div>
+  </section>
+</main>
+
+<style>
+#guide{display:none;padding-block:22px}
+#guide h2{font-size:28px}
+#guide>p{color:var(--soft);margin:.3em 0 16px}
+.gGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.gc{all:unset;cursor:pointer;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.gc:focus-visible{outline:3px solid var(--gold)}
+.gc svg{width:100%;max-width:120px;height:auto}
+.gc b{font-size:15px;line-height:1.2}
+.gc.locked svg{filter:brightness(0);opacity:.18}
+.gc.locked b{color:var(--soft)}
+.pill{display:inline-block;font-size:13px;font-weight:800;padding:2px 10px;border-radius:99px;color:#fff}
+</style>
+<main id="guide" class="wrap">
+  <h2>Vicky's field guide</h2>
+  <p id="gCount"></p>
+  <div class="gGrid" id="gGrid"></div>
+  <p class="safe"><b>Just a game.</b> These notes are simplified for play. Real identification needs every feature checked, often a spore print, and an expert's eye.</p>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(10,20,14,.6);display:flex;align-items:center;justify-content:center;padding:12px;z-index:9}
+.modal[hidden]{display:none}
+.sheet{background:var(--panel);color:var(--ink);border-radius:20px;max-width:760px;width:100%;max-height:calc(100dvh - 24px);overflow:auto;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+.art{background:linear-gradient(#e9e2c9,#c9d8b0);display:flex;align-items:center;justify-content:center;padding:14px;position:relative}
+.art svg{width:100%;max-width:260px;height:auto}
+.cbody{padding:18px 20px 20px}
+.cbody h2{font-size:28px}
+.cbody .lat{color:var(--soft);font-style:italic;margin:4px 0 8px}
+dl{margin:10px 0 0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 10px;font-size:15px}
+dt{font-weight:800;color:var(--soft)}
+dd{margin:0}
+.hint{background:light-dark(#fff4d6,#3a3216);border-radius:12px;padding:10px 12px;margin:12px 0 0;font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.acts button{flex:1 1 140px}
+.verdict{border-radius:14px;padding:12px 14px;margin-top:14px;color:#fff}
+.verdict h3{font-size:22px}
+.verdict p{margin:.35em 0 0}
+.res p{margin:.6em 0 0;font-size:15px}
+@media(max-width:620px){.sheet{grid-template-columns:minmax(0,1fr)}.art svg{max-width:170px}}
+.sum{max-width:520px;display:block}
+.sum .cbody{text-align:center}
+.sum .stars{justify-content:center;margin:12px 0}
+.sum ul{text-align:left;padding-left:1.2em;margin:8px 0}
+</style>
+<div class="modal" id="card" hidden role="dialog" aria-modal="true" aria-labelledby="cTitle">
+  <div class="sheet">
+    <div class="art"><svg id="cArt" viewBox="-62 -112 124 120" aria-hidden="true"></svg></div>
+    <div class="cbody">
+      <h2 id="cTitle">Mystery mushroom</h2>
+      <div class="lat" id="cLat">What do you think it is?</div>
+      <dl id="clues"></dl>
+      <p class="hint" id="hintTxt" hidden></p>
+      <div class="acts" id="acts">
+        <button id="bHint">Ask Pippin</button>
+        <button class="pri" id="bPick">Into the basket</button>
+        <button id="bLeave">Leave it be</button>
+      </div>
+      <div id="res" class="res" hidden></div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="sumM" hidden role="dialog" aria-modal="true" aria-labelledby="sTitle">
+  <div class="sheet sum"><div class="cbody" id="sumBody"></div></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const CAT={edible:['Edible','#2f8a4c'],care:['Edible with care','#b7790d'],avoid:['Best avoided','#b5591a'],poison:['Poisonous','#cf3a26'],deadly:['Deadly','#6e0f1d']};
+const good=e=>e==='edible'||e==='care';
+const LAB=['Cap','Underneath','Stem & base','Smell & feel','Where & when'];
+
+// ---------- species ----------
+const SP={
+chanterelle:{n:'Chanterelle',l:'Cantharellus cibarius',e:'edible',d:{t:'funnel',cap:'#f2b632',top:'#e19a1a',gill:'#c98a12',w:30,h:48},
+ c:['Egg-yolk yellow funnel, 3 to 10 cm, with a wavy, frilly edge.','Blunt, forked ridges running down onto the stem, not sharp separate gills.','Solid and yellow like the cap, tapering downwards.','Faintly of apricots. Flesh pale and firm.','Mossy beech and oak woods, summer to autumn.'],
+ h:'Pippin noses at the underside. Blunt ridges, or proper thin gills?',r:'A prized edible. The blunt ridges and apricot scent give it away.',k:'False chanterelle is more orange, with thin true gills that fork.'},
+falsechant:{n:'False chanterelle',l:'Hygrophoropsis aurantiaca',e:'avoid',d:{t:'funnel',cap:'#f0861c',top:'#cf6210',gill:'#c0520a',w:26,h:44,fine:1},
+ c:['Bright orange, darker in the middle, edge rolled down.','Crowded, thin, true gills that fork, deep orange.','Orange, thin, often curved.','No real smell. Soft flesh.','Conifer needles, heaths and rotting wood, autumn.'],
+ h:'Pippin compares the underside with a chanterelle. Thin true gills here?',r:'Not worth eating: it can upset some stomachs, and it is easily confused with the real thing.',k:'Chanterelle: egg-yolk yellow, blunt ridges, apricot smell.'},
+cep:{n:'Cep (penny bun)',l:'Boletus edulis',e:'edible',d:{t:'bolete',cap:'#8a5a2e',pore:'#ece3bd',stem:'#efe3c8',net:'#ffffff',w:34,h:34},
+ c:['Chestnut-brown bun like a bread roll, 8 to 25 cm.','A sponge of tiny pores, white when young, turning yellow-green.','Fat, pale and bulbous, with a fine white net near the top.','Pleasant and nutty. Flesh stays white when cut.','Beech, oak and pine woods, late summer to autumn.'],
+ h:'Pippin sniffs the cut flesh. Does it stay white? And what colour are the pores?',r:'The king of edible mushrooms. Pale pores, white net, flesh that stays white.',k:'Bitter bolete has pinkish pores and a dark net: not dangerous, but bitter enough to ruin a dish. Leave any bolete with red pores.'},
+devil:{n:"Devil's bolete",l:'Rubroboletus satanas',e:'poison',d:{t:'bolete',cap:'#dad6cb',pore:'#c62a1f',stem:'#d65448',net:'#8f1b14',w:34,h:34},
+ c:['Chalky grey-white, large and bun-shaped.','Blood-red pores.','Swollen, red, with a fine red net.','Unpleasant with age. Flesh turns blue when cut.','Beechwoods on chalk, summer to autumn. Rare: a Chilterns speciality.'],
+ h:'Pippin backs away from those red pores.',r:'Poisonous, causing violent sickness. Rare too, so admire it and walk on.',k:'Cep has pale pores and a white net.'},
+hedgehog:{n:'Hedgehog fungus',l:'Hydnum repandum',e:'edible',d:{t:'teeth',cap:'#e0b27a',gill:'#f3d9ae',stem:'#f2e2c6',shape:'irr',w:30,h:30,sw:12},
+ c:['Buff to pale orange, lumpy and irregular, like soft suede.','Soft, pale spines hanging down, like a hedgehog.','Short, pale, often off-centre.','Mild smell. Flesh bruises orange.','Broadleaf and conifer woods, late summer to autumn.'],
+ h:'Pippin peers underneath. Gills, pores, or something spiky?',r:'A good edible and a favourite with beginners: very few lookalikes have soft spines.',k:'Other spined fungi are tough and corky, not soft.'},
+deathcap:{n:'Death cap',l:'Amanita phalloides',e:'deadly',d:{t:'gill',cap:'#a8ad5c',gill:'#f8f6ec',stem:'#f5f3ea',shape:'dome',w:30,h:52,ring:1,volva:1},
+ c:['Olive-green to yellowish, smooth and slightly shiny, 5 to 15 cm.','White, crowded gills that stop short of the stem.','White with a floppy skirt, rising from a white bag-like sac (volva) in the soil.','Sickly sweet when old.','Under oak and beech, late summer to autumn.'],
+ h:'Pippin is digging at the base. There is a sac down there!',r:'Deadly. It causes most of the world\'s mushroom deaths. Symptoms are delayed, so the liver is already damaged by the time you feel ill. Deadly to dogs too.',k:'Always dig up the whole base of any white-gilled mushroom to check for a sac.'},
+sickener:{n:'Beechwood sickener',l:'Russula nobilis',e:'poison',d:{t:'gill',cap:'#d8262e',gill:'#fbf8ef',stem:'#fbf8f0',shape:'flat',w:26,h:32,sw:12},
+ c:['Bright cherry-red, smooth and shiny, 3 to 9 cm.','White, brittle gills.','Pure white, snaps cleanly like chalk.','Faintly fruity. Fiercely peppery flesh.','Under beech, summer to autumn.'],
+ h:'Pippin sneezes. A shiny red cap and a pure white stem that snaps like chalk...',r:'Poisonous. The name says it all: it makes you sick.',k:'Many red brittlegills look alike; leave all the red ones.'},
+oyster:{n:'Oyster mushroom',l:'Pleurotus ostreatus',e:'edible',d:{t:'bracket',kind:'fan',col:'#8b96a3',edge:'#5d6672'},
+ c:['Grey-blue to brown fans in overlapping shelves.','White gills running down to a very short side stem.','Short and off-centre, or none at all.','Mild and pleasant.','On dead or dying beech and other hardwood, all year, especially winter.'],
+ h:'Pippin checks the log. Hardwood, like beech?',r:'A good edible, and one of the few found right through winter.',k:'Angel\'s wings are thin and pure white and grow on conifer stumps: best avoided.'},
+chicken:{n:'Chicken of the woods',l:'Laetiporus sulphureus',e:'care',d:{t:'bracket',kind:'shelf',col:'#f4a51c',edge:'#f8d54a',tiers:3},
+ c:['Bright sulphur-yellow and orange shelves, soft like suede when young.','Pale yellow, with tiny pores and no gills.','No stem: it grows straight out of the tree.','Fresh and mushroomy.','On oak, willow, cherry and yew, late spring to autumn.'],
+ h:'Pippin looks up at the tree. Oak, or yew?',r:'Edible with care: only young, soft parts, always well cooked, and never from yew, which is toxic. It disagrees with some people.',k:'Few lookalikes, but the host tree matters.'},
+beefsteak:{n:'Beefsteak fungus',l:'Fistulina hepatica',e:'edible',d:{t:'bracket',kind:'tongue',col:'#9a2b22',edge:'#6a1a14'},
+ c:['Red-brown, tongue-shaped and sticky, like a slab of raw liver.','Cream pores that bruise reddish.','Grows straight out of the trunk.','Slightly sour. Cut flesh is streaky and oozes red juice.','On oak and sweet chestnut, late summer to autumn.'],
+ h:'Pippin licks his lips (but doesn\'t touch). It really does look like a steak.',r:'Edible, if a little sour. Cut it and it "bleeds" red juice.',k:'Very distinctive; few lookalikes.'},
+sulphur:{n:'Sulphur tuft',l:'Hypholoma fasciculare',e:'poison',d:{t:'clump',sub:{t:'gill',cap:'#e8c52e',gill:'#8f9a4e',stem:'#e9d56a',shape:'dome',w:19,h:34,sw:6,mid:'#d97c1c'}},
+ c:['Sulphur-yellow, orange in the middle, in big clumps.','Yellow gills turning green, then purple-black.','Thin and yellow, growing in tight bunches.','Mushroomy. Very bitter.','On stumps and dead wood, almost all year.'],
+ h:'Pippin sniffs the gills. Is that a greenish tinge?',r:'Poisonous, causing sickness. One of the commonest clumps on stumps.',k:'Honey fungus and velvet shank also grow in clumps on wood, but don\'t have greenish gills.'},
+funeral:{n:'Funeral bell',l:'Galerina marginata',e:'deadly',d:{t:'clump',sub:{t:'gill',cap:'#b8793a',gill:'#9a6a3a',stem:'#8a6040',shape:'flat',w:16,h:30,sw:5,ring:1}},
+ c:['Small, tan to honey-brown, 1 to 4 cm, drying paler.','Brown gills that leave a rusty-brown spore print.','Thin and brown, with a small ring.','Floury.','In groups on rotting wood, autumn into winter.'],
+ h:'Pippin whines softly. Little brown mushrooms with a ring, on wood...',r:'Deadly. It holds the same liver-destroying toxins as the death cap, and hides among edible clumps.',k:'Velvet shank (edible) has a dark velvety stem and no ring.'},
+field:{n:'Field mushroom',l:'Agaricus campestris',e:'edible',d:{t:'gill',cap:'#f8f6f0',gill:'#e7999f',stem:'#f6f3ec',shape:'dome',w:30,h:26,ring:1,sw:12},
+ c:['White and smooth, 3 to 10 cm.','Bright pink gills, turning chocolate-brown.','Short and white, with a thin, fragile ring.','Pleasantly mushroomy. Scratched base stays white.','Grazed pasture, late summer to autumn.'],
+ h:'Pippin scratches the base. Does it stay white?',r:'Edible: the wild cousin of shop mushrooms.',k:'Yellow stainer: scratch the base, and chrome yellow means leave it.'},
+yellow:{n:'Yellow stainer',l:'Agaricus xanthodermus',e:'poison',d:{t:'gill',cap:'#f2f0ea',gill:'#c8a49a',stem:'#f5f3ec',shape:'flat',w:32,h:38,ring:1,sw:12,stain:1},
+ c:['White, sometimes grey-brown on top, 5 to 15 cm.','Pink to grey-brown gills.','White with a large ring.','Inky, like carbolic soap. Scratched base turns chrome-yellow.','Grass, parks and hedges, summer to autumn.'],
+ h:'Pippin scratches the base. It\'s turning yellow!',r:'Poisonous, causing a nasty stomach upset. A common culprit in the UK.',k:'Field mushroom: base stays white, pleasant smell.'},
+parasol:{n:'Parasol',l:'Macrolepiota procera',e:'care',d:{t:'gill',cap:'#ead9bf',gill:'#fbf8f0',stem:'#e6d8c0',shape:'umbo',w:44,h:70,ring:1,sw:7,scales:'#7a5232',snake:1},
+ c:['Huge, 10 to 25 cm, pale with shaggy brown scales and a dark central bump.','Crowded white gills.','Tall, with a brown snakeskin pattern and a thick ring you can slide up and down.','Pleasant.','Grassland and woodland clearings, summer to autumn.'],
+ h:'Pippin measures it with his nose. Big, with a sliding ring?',r:'Edible when cooked, but only pick big ones: small lookalike Lepiotas can be deadly.',k:'Small parasol-like mushrooms under 10 cm: always leave.'},
+puffball:{n:'Giant puffball',l:'Calvatia gigantea',e:'care',d:{t:'puff'},
+ c:['A white ball, football-sized or bigger, smooth like kid leather.','No gills: when good, it is pure white all the way through.','No stem, just a cord.','Mild.','Meadows, field edges and nettle beds, summer to autumn.'],
+ h:'Pippin wants it sliced in half. Pure white inside?',r:'Edible only while young and pure white inside. Always slice small "puffballs": a young deadly Amanita shows a mushroom outline inside.',k:'Earthballs are hard and dark inside: poisonous.'},
+fairy:{n:'Fairy ring champignon',l:'Marasmius oreades',e:'edible',d:{t:'gill',cap:'#d8b888',gill:'#f1e3c8',stem:'#e6d2ae',shape:'umbo',w:20,h:40,sw:5,wide:1},
+ c:['Tan-buff, 2 to 5 cm, with a small bump, drying paler.','Widely spaced, pale gills.','Tough and bendy: it twists without snapping.','Like fresh sawdust or almonds.','In rings on lawns and pasture, summer to autumn.'],
+ h:'Pippin counts the gills. Widely spaced? And does the stem bend?',r:'Edible, and a good one, but check every single one in the ring.',k:'Fool\'s funnel grows in the very same rings!'},
+foolsfunnel:{n:"Fool's funnel",l:'Clitocybe rivulosa',e:'poison',d:{t:'gill',cap:'#eeebe3',gill:'#f8f6ef',stem:'#eeebe3',shape:'dip',w:20,h:24,sw:6,dec:1},
+ c:['Small, white to buff, 2 to 4 cm, frosted-looking, flat or dipping.','Crowded white gills running down the stem.','Short and white.','Mealy.','In grass, often in rings among fairy ring champignons, summer to autumn.'],
+ h:'Pippin looks closely. Crowded gills running down the stem?',r:'Seriously poisonous: it causes sweating, drooling and worse. Easily picked by mistake.',k:'Fairy ring champignon: widely spaced gills, tough bendy stem.'},
+shaggy:{n:'Shaggy inkcap',l:'Coprinus comatus',e:'care',d:{t:'shaggy'},
+ c:['Tall, white, egg- then bell-shaped, covered in shaggy scales.','White gills that turn pink, then dissolve into black ink.','Tall, hollow and white, with a loose ring.','Mild.','Road verges, lawns and disturbed ground, summer to autumn.'],
+ h:'Pippin noses the edge. Any black ink yet?',r:'Edible only when young and white, cooked within hours before it turns to ink.',k:'The common inkcap is grey and reacts badly with alcohol.'},
+stgeorge:{n:"St George's mushroom",l:'Calocybe gambosa',e:'edible',d:{t:'gill',cap:'#f1ead6',gill:'#f8f4e8',stem:'#f3eddc',shape:'flat',w:32,h:28,sw:13},
+ c:['Creamy white, thick and firm, 5 to 15 cm.','Crowded white gills.','Stout and white.','Strongly mealy, like fresh flour or cucumber.','Grassland, verges and woodland edges, around St George\'s Day (23 April) into May.'],
+ h:'Pippin sniffs hard. That fresh-flour smell?',r:'A good spring edible, appearing around 23 April.',k:'Red-staining fibrecap appears at the same time: cone-shaped and bruising red.'},
+fibrecap:{n:'Red-staining fibrecap',l:'Inocybe erubescens',e:'deadly',d:{t:'gill',cap:'#efe2c6',gill:'#b9a48a',stem:'#f4ece0',shape:'cone',w:22,h:36,sw:6,blush:1},
+ c:['White to straw, cone-shaped, silky with a splitting edge, bruising red.','Pale grey-brown gills.','White, staining red.','Fruity.','Under beech and lime in parks and woods, late spring to summer.'],
+ h:'Pippin notices red streaks where you touched it.',r:'Highly poisonous and can kill. Often mistaken for St George\'s mushroom.',k:'St George\'s: rounded cap, white gills, floury smell, no red bruising.'},
+morel:{n:'Morel',l:'Morchella esculenta',e:'care',d:{t:'morel'},
+ c:['A honeycomb of pits and ridges, cream to brown, egg-shaped.','No gills: cut it in half and it is completely hollow.','White and grainy, joined straight to the cap.','Earthy.','Spring: woodland edges, old orchards, chalky ground.'],
+ h:'Pippin wants it cut lengthways. One hollow chamber?',r:'Edible only when thoroughly cooked: raw morels are toxic.',k:'False morel is brain-like, not pitted, and chambered inside.'},
+falsemorel:{n:'False morel',l:'Gyromitra esculenta',e:'deadly',d:{t:'brain'},
+ c:['Reddish-brown, wrinkled like a brain, not pitted.','No gills: cut open, it is chambered and cottony.','Pale, irregular.','Mild.','Conifer woods and sandy soil, spring.'],
+ h:'Pippin tilts his head. Brainy wrinkles, not neat pits...',r:'Deadly: it contains gyromitrin, a toxin that can kill.',k:'True morel: neat honeycomb pits, hollow inside.'},
+jellyear:{n:'Jelly ear',l:'Auricularia auricula-judae',e:'edible',d:{t:'ear'},
+ c:['Brown, rubbery and ear-shaped, velvety outside.','Shiny and veiny inside, no gills or pores.','No stem: attached to the branch.','No smell.','On elder branches, all year, especially winter.'],
+ h:'Pippin gives it a gentle nudge. Wobbly, rubbery, on elder?',r:'Edible, and popular in stir-fries. Easy to spot on elder.',k:'Few dangerous lookalikes.'},
+blewit:{n:'Wood blewit',l:'Lepista nuda',e:'care',d:{t:'gill',cap:'#a68cb6',gill:'#b996cf',stem:'#b8a0c8',shape:'flat',w:30,h:32,sw:12},
+ c:['Lilac to tan, smooth, 5 to 15 cm.','Lilac gills; pinkish spore print.','Lilac, fibrous, a little swollen at the base.','Perfumed, a bit like frozen orange juice.','Leaf litter, compost and hedgerows, late autumn into winter.'],
+ h:'Pippin snuffles. That perfumed smell, and lilac gills?',r:'Edible only when well cooked; some people are sensitive to it.',k:'Purple webcaps have a cobweb veil and a rusty-brown spore print.'},
+flyagaric:{n:'Fly agaric',l:'Amanita muscaria',e:'poison',d:{t:'gill',cap:'#d92a1c',gill:'#fbf8f0',stem:'#faf7ee',shape:'dome',w:34,h:52,ring:1,spots:'#fbf4e2',bulb:1},
+ c:['Scarlet with white warty spots, 8 to 20 cm.','White gills.','White, with a ring and a warty bulb at the base.','Mild.','Under birch and pine, late summer to autumn.'],
+ h:'Pippin knows this one from fairy tales.',r:'Poisonous, causing confusion and sickness. The classic storybook toadstool.',k:'Rain can wash the spots off; the bulb and ring remain.'},
+angel:{n:'Destroying angel',l:'Amanita virosa',e:'deadly',d:{t:'gill',cap:'#fbfaf5',gill:'#f6f4ec',stem:'#fbfaf5',shape:'dome',w:26,h:58,ring:1,volva:1},
+ c:['Pure white, smooth, 5 to 12 cm.','White gills.','White and shaggy, with a ring and a bag-like sac at the base.','Sickly with age.','Under birch and conifers on acid soil, late summer to autumn. Uncommon in the south.'],
+ h:'Pippin digs at the base. All white, with a sac...',r:'Deadly, with the same toxins as the death cap.',k:'Never pick an all-white gilled mushroom with a ring and sac.'},
+rollrim:{n:'Brown roll-rim',l:'Paxillus involutus',e:'poison',d:{t:'gill',cap:'#9a7444',gill:'#c8a165',stem:'#9a7a50',shape:'dip',w:32,h:28,sw:12,dec:1,roll:1},
+ c:['Ochre to brown, with a downy, rolled-in edge.','Yellow-brown gills running down the stem, bruising dark brown.','Short and brownish.','Sour.','Under birch, often on heaths, summer to autumn.'],
+ h:'Pippin presses the gills. Do they bruise dark brown?',r:'Poisonous: it can trigger a sudden, sometimes fatal immune reaction, even in people who have eaten it before.',k:'Once widely eaten in Europe; now known to be dangerous.'}
+};
+const IDS=Object.keys(SP);
+
+// ---------- walks ----------
+const SLOTS=[[210,430],[340,510],[460,418],[585,492],[700,432],[255,540],[735,535]];
+const WALKS=[
+{id:'spring',n:'Spring wood edge',s:'Spring',sub:'Bluebells, flour-scented finds and a tricky lookalike',sky:['#bfe3f2','#f4faee'],hill:'#a9cf7c',ground:'#7db04e',leaf:['#9ccc5a','#7dbb45','#b5dc78'],pile:['#6f9f40','#8fbf55','#5c8a35'],det:'bluebell',trees:[['beech',70,1],['beech',250,.8],['beech',520,.9],['beech',720,1.05]],items:[['stgeorge'],['fibrecap'],['morel',1],['falsemorel'],['jellyear',1]],intro:'Pippin bounds through the bluebells, ears flapping. Spring finds are few, so look carefully!'},
+{id:'oak',n:'Old oak wood',s:'Summer',sub:'Brackets and stumps under ancient oaks',sky:['#a9d6ef','#eef7e8'],hill:'#7fae5a',ground:'#5f8a3a',leaf:['#3f7a35','#4f8f3f','#2f6a2c'],pile:['#7d5a32','#a0743e','#5e4326'],det:'grass',trees:[['oak',90,1],['oak',400,.8],['oak',690,1]],items:[['chicken'],['beefsteak'],['deathcap',1],['sulphur'],['cep',1],['funeral']],intro:'Pippin trots under the oaks, nose down. Watch the tree trunks as well as the ground.'},
+{id:'bernwood',n:'Bernwood Forest',s:'Autumn',sub:'An ancient royal hunting forest of oak and conifer',sky:['#e9c48f','#f4e4c6'],hill:'#8f9a62',ground:'#6e5a36',leaf:['#b9782c','#8f6a2a','#c9962f'],pile:['#b9782c','#8a5a24','#d0a040'],det:'leaves',trees:[['oak',70,1],['pine',230,.9],['oak',400,.85],['pine',560,1],['oak',720,1]],items:[['deathcap'],['cep'],['beefsteak',1],['flyagaric'],['falsechant'],['sulphur'],['funeral',1]],intro:'Pippin bounds into Bernwood\'s old royal forest. Only in the game, mind: the real Bernwood is protected, so there it\'s look, don\'t pick.'},
+{id:'meadow',n:'Thames-side meadow',s:'Late summer',sub:'Pasture, fairy rings and a river breeze',sky:['#8fc5ea','#e6f3f7'],hill:'#9cbf6b',ground:'#8eb75a',leaf:['#5f8f3a','#4f7d30','#6e9f44'],pile:['#6e9f44','#9dc463','#557f34'],det:'grass',river:1,trees:[['oak',60,.6],['hedge',300,.7],['oak',560,.55],['hedge',740,.8]],items:[['field'],['yellow'],['parasol'],['puffball',1],['fairy'],['foolsfunnel',1],['shaggy']],intro:'Pippin races off across the meadow. Grassland mushrooms have some sneaky lookalikes.'},
+{id:'beech',n:'Chiltern beechwood',s:'Autumn',sub:'Golden leaves on chalk, the best of the season',sky:['#f2c98a','#f8e8c8'],hill:'#b9a26a',ground:'#8b5a2b',leaf:['#d9822b','#c4601d','#e8a93a'],pile:['#d9822b','#b8501a','#e8a93a'],det:'leaves',trees:[['beech',60,1.1],['beech',230,.85],['beech',470,1],['beech',650,.9],['beech',780,1.1]],items:[['chanterelle'],['cep'],['devil'],['deathcap'],['hedgehog',1],['sickener'],['oyster',1]],intro:'Pippin is in heaven: crunchy leaves and a hundred smells. Prime foraging, but some deadly finds too.'},
+{id:'heath',n:'Birch and pine heath',s:'Autumn',sub:'Sandy soil, heather and storybook toadstools',sky:['#cdb6d8','#f4e5d2'],hill:'#8c7a5a',ground:'#7b5c3d',leaf:['#e3b23c','#d79a2b','#efc75a'],pile:['#8a4f7a','#a9708f','#6d3d60'],det:'heather',trees:[['pine',60,1],['birch',200,.9],['pine',420,.85],['birch',560,1],['pine',740,1.05]],items:[['flyagaric'],['angel',1],['rollrim'],['falsechant'],['cep'],['hedgehog',1]],intro:'Pippin weaves through the heather. Birch and pine bring a very different set of mushrooms.'},
+{id:'winter',n:'Frosty December hedgerow',s:'Winter',sub:'Holly, elder and a few hardy finds',sky:['#b9c8d4','#eef2f5'],hill:'#c9d3d8',ground:'#dce4e6',leaf:['#7a8a7a','#6b7a6b','#8a988a'],pile:['#8a6a48','#a7845a','#6f5236'],det:'frost',snow:1,trees:[['bare',80,1],['holly',280,.8],['bare',500,.9],['holly',700,.9]],items:[['jellyear'],['oyster'],['blewit',1],['sulphur'],['funeral']],intro:'Pippin\'s breath puffs in the cold air. Even in December, the hedgerow has a few treasures.'}
+];
+
+// ---------- save ----------
+let save={seen:{},best:{},stars:{}};
+const KEY='pippinHunt1';
+function load(d){try{const t=JSON.parse(localStorage.getItem(KEY)||'null');if(t)save=Object.assign(save,t)}catch(e){}if(d&&d.seen)save=Object.assign(save,d)}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+
+// ---------- drawing ----------
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const OL='stroke="rgba(0,0,0,.35)" stroke-width="1.2"';
+function capPath(sh,W,Y){
+ switch(sh){
+ case'flat':return`M${-W},${Y}C${-W*.9},${Y-W*.55} ${W*.9},${Y-W*.55} ${W},${Y}Z`;
+ case'umbo':return`M${-W},${Y}C${-W},${Y-W*.4} ${-W*.35},${Y-W*.42} 0,${Y-W*.6}C${W*.35},${Y-W*.42} ${W},${Y-W*.4} ${W},${Y}Z`;
+ case'cone':return`M${-W},${Y}C${-W*.6},${Y-W*.5} ${-W*.25},${Y-W*1.3} 0,${Y-W*1.35}C${W*.25},${Y-W*1.3} ${W*.6},${Y-W*.5} ${W},${Y}Z`;
+ case'dip':return`M${-W},${Y-3}C${-W*.85},${Y-W*.5} ${-W*.3},${Y-W*.32} 0,${Y-W*.3}C${W*.3},${Y-W*.32} ${W*.85},${Y-W*.5} ${W},${Y-3}Z`;
+ case'irr':return`M${-W},${Y}C${-W*1.06},${Y-W*.8} ${-W*.2},${Y-W*.72} ${W*.1},${Y-W*.85}C${W*.6},${Y-W*.92} ${W*1.06},${Y-W*.5} ${W},${Y}Z`;
+ case'bun':return`M${-W},${Y+3}C${-W-3},${Y-W*1.05} ${W+3},${Y-W*1.05} ${W},${Y+3}Z`;
+ default:return`M${-W},${Y}C${-W},${Y-W*1.2} ${W},${Y-W*1.2} ${W},${Y}Z`}
+}
+const capH={dome:.9,flat:.41,umbo:.5,cone:1.1,dip:.3,irr:.7,bun:.78};
+function gilled(d){
+ const t=d.t,W=d.w||30,H=d.h||40,Y=-H,sw=d.sw||9;let s='';
+ if(t==='bolete'){s+=`<path d="M${-sw*.4},${Y}C${-sw*.75},${Y*.45} ${-sw*.95},-4 ${-sw*.45},0L${sw*.45},0C${sw*.95},-4 ${sw*.75},${Y*.45} ${sw*.4},${Y}Z" fill="${d.stem}" ${OL}/>`;
+  for(let i=0;i<9;i++){const y=Y+4+i*3.2,x=sw*.45+i*.25;s+=`<path d="M${-x},${y}l${x},2.4l${x},-2.4" fill="none" stroke="${d.net}" stroke-width=".9" opacity=".85"/>`}}
+ else{
+  s+=`<rect x="${-sw/2}" y="${Y}" width="${sw}" height="${H}" rx="${sw/3}" fill="${d.stem}" ${OL}/>`;
+  if(d.snake)for(let y=Y+16;y<-4;y+=6)s+=`<path d="M${-sw/2+.5},${y}l${sw/2-.5},-2.5l${sw/2-.5},2.5" fill="none" stroke="#8a6440" stroke-width="1.3"/>`;
+  if(d.blush)s+=`<path d="M-1,-6L-1,${Y+6}M2,-12L1.5,${Y+10}" stroke="#c2412f" stroke-width="1.1" opacity=".6"/>`;
+ }
+ if(d.bulb)s+=`<ellipse cx="0" cy="-5" rx="${sw*.95}" ry="6.5" fill="${d.stem}" ${OL}/><path d="M${-sw*.85},-8h${sw*1.7}M${-sw*.7},-4.5h${sw*1.4}" stroke="#d9d2bf" stroke-width="1.4"/>`;
+ if(d.stain)s+=`<ellipse cx="0" cy="-4" rx="${sw*.55}" ry="4.5" fill="#f4d313"/>`;
+ if(d.volva)s+=`<path d="M${-sw/2-6},0Q${-sw/2-8},-13 ${-sw/2-1},-16L${-sw/2+2},-9L${sw/2-2},-9L${sw/2+1},-16Q${sw/2+8},-13 ${sw/2+6},0Z" fill="#f2efe2" ${OL}/>`;
+ if(d.ring){const ry=Y+Math.min(14,H*.28);s+=`<path d="M${-sw/2},${ry}L${-sw/2-7},${ry+9}Q0,${ry+13} ${sw/2+7},${ry+9}L${sw/2},${ry}Z" fill="${d.stem}" ${OL}/>`}
+ // underside
+ if(t==='bolete'){s+=`<ellipse cx="0" cy="${Y+1}" rx="${W*.95}" ry="${W*.2}" fill="${d.pore}" ${OL}/>`;
+  for(let i=-5;i<=5;i++)s+=`<circle cx="${i*W*.15}" cy="${Y+2+Math.abs(i)%2*2}" r=".9" fill="rgba(0,0,0,.3)"/>`}
+ else if(t==='teeth'){for(let i=-6;i<=6;i++){const x=i*W/7.3,l=7+(i%2?2:5);s+=`<path d="M${x-2.2},${Y}L${x},${Y+l}L${x+2.2},${Y}Z" fill="${d.gill}" stroke="rgba(0,0,0,.2)" stroke-width=".6"/>`}}
+ else if(d.dec){s+=`<path d="M${-W*.97},${Y-2}L${-sw/2},${Y+W*.55}L${sw/2},${Y+W*.55}L${W*.97},${Y-2}Z" fill="${d.gill}" ${OL}/>`;
+  for(let i=-5;i<=5;i++)s+=`<path d="M${i*W/5.6},${Y-1}L${i*sw/12},${Y+W*.5}" stroke="rgba(0,0,0,.25)" stroke-width=".7"/>`}
+ else{s+=`<ellipse cx="0" cy="${Y}" rx="${W*.95}" ry="${W*.2}" fill="${d.gill}" ${OL}/>`;
+  const n=d.wide?4:8;for(let i=-n;i<=n;i++){const x=i*W*.9/n;s+=`<path d="M${x},${Y+.5}L${x*.25},${Y+W*.17}" stroke="rgba(0,0,0,.28)" stroke-width=".7"/>`}}
+ // cap
+ const sh=d.shape||(t==='bolete'?'bun':'dome'),ch=(capH[sh]||.9)*W;
+ s+=`<path d="${capPath(sh,W,Y)}" fill="${d.cap}" ${OL}/>`;
+ s+=`<path d="M${-W*.55},${Y-ch*.55}Q${-W*.2},${Y-ch*.95} ${W*.2},${Y-ch*.9}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>`;
+ if(d.mid)s+=`<ellipse cx="0" cy="${Y-ch*.75}" rx="${W*.4}" ry="${ch*.22}" fill="${d.mid}" opacity=".75"/>`;
+ if(d.roll)s+=`<circle cx="${-W+2}" cy="${Y-3}" r="3.2" fill="${d.cap}" ${OL}/><circle cx="${W-2}" cy="${Y-3}" r="3.2" fill="${d.cap}" ${OL}/>`;
+ if(d.spots)[[-.6,.28],[-.25,.62],[.2,.7],[.58,.35],[0,.88],[-.1,.35],[.32,.3]].forEach(([fx,fy],i)=>s+=`<ellipse cx="${fx*W}" cy="${Y-fy*ch}" rx="${2.6+i%3}" ry="${2+i%2}" fill="${d.spots}"/>`);
+ if(d.scales){[[-.7,.2],[-.45,.33],[-.15,.42],[.15,.42],[.45,.33],[.7,.2],[-.3,.22],[.3,.22],[0,.25],[-.85,.08],[.85,.08]].forEach(([fx,fy])=>s+=`<path d="M${fx*W-2.5},${Y-fy*ch*1.6}l2.5,-2l2.5,2" fill="${d.scales}" stroke="${d.scales}" stroke-width="1"/>`);s+=`<ellipse cx="0" cy="${Y-ch*.95}" rx="6" ry="3.2" fill="${d.scales}"/>`}
+ if(d.blush)s+=`<path d="M${-W*.6},${Y-2}l4,-8M${W*.5},${Y-2}l-3,-9" stroke="#c2412f" stroke-width="1.2" opacity=".55"/>`;
+ return s;
+}
+function shroom(d){
+ const t=d.t;let s='';
+ if(t==='gill'||t==='bolete'||t==='teeth')return gilled(d);
+ if(t==='funnel'){const W=d.w,Y=-d.h;
+  s+=`<path d="M${-W},${Y}C${-W*.55},${Y+W*.6} -6,${Y+W*.75} -6,0L6,0C6,${Y+W*.75} ${W*.55},${Y+W*.6} ${W},${Y}Q${W*.5},${Y-7} 0,${Y+1}Q${-W*.5},${Y-7} ${-W},${Y}Z" fill="${d.cap}" ${OL}/>`;
+  const n=d.fine?11:7;for(let i=-n;i<=n;i++){if(!i)continue;const f=i/n;s+=`<path d="M${f*W*.92},${Y+5}Q${f*W*.4},${Y+W*.45} ${f*5},${Y+W*.85}" fill="none" stroke="${d.gill}" stroke-width="${d.fine?.8:1.4}" opacity=".8"/>`}
+  s+=`<path d="M${-W},${Y}Q${-W*.5},${Y-7} 0,${Y+1}Q${W*.5},${Y-7} ${W},${Y}Q0,${Y+W*.35} ${-W},${Y}Z" fill="${d.top}" ${OL}/>`;
+  return s}
+ if(t==='puff')return`<path d="M-4,0Q0,-6 4,0" stroke="#d8d2c0" stroke-width="3" fill="none"/><ellipse cx="0" cy="-27" rx="36" ry="28" fill="#f8f6ee" ${OL}/><ellipse cx="-12" cy="-38" rx="12" ry="7" fill="#fff" opacity=".8"/><path d="M10,-12q8,-2 14,-8" stroke="#d6d0bd" fill="none"/>`;
+ if(t==='shaggy'){s+=`<rect x="-4" y="-44" width="8" height="44" rx="3" fill="#f7f5ee" ${OL}/><path d="M-7,-40l-4,5h22l-4,-5z" fill="#f2efe4" ${OL}/>`;
+  s+=`<path d="M-14,-40C-17,-70 -13,-95 0,-98C13,-95 17,-70 14,-40Q0,-35 -14,-40Z" fill="#f8f6ef" ${OL}/>`;
+  for(let i=0;i<14;i++){const x=-9+(i%5)*4.5,y=-88+Math.floor(i/5)*14+(i%2)*4;s+=`<path d="M${x},${y}q2,4 4,1" fill="none" stroke="#b89a6a" stroke-width="1.4"/>`}
+  s+=`<path d="M-14,-40Q0,-35 14,-40" stroke="#222" stroke-width="3" fill="none"/><path d="M-9,-38v4M3,-37v5" stroke="#222" stroke-width="2" stroke-linecap="round"/><ellipse cx="0" cy="-95" rx="5" ry="3" fill="#c9a874"/>`;return s}
+ if(t==='morel'){s+=`<path d="M-9,0C-11,-18 -9,-30 -11,-36L11,-36C9,-30 11,-18 9,0Z" fill="#f2ead6" ${OL}/>`;
+  s+=`<path d="M-17,-34C-22,-60 -12,-90 0,-92C12,-90 22,-60 17,-34Z" fill="#c9a46a" ${OL}/>`;
+  for(let r=0;r<6;r++)for(let c=-2;c<=2;c++){const y=-42-r*8.5,w=17*Math.sin(Math.PI*(1-(r+.6)/7)),x=c*w/2.6+(r%2)*3;if(Math.abs(x)<w-3)s+=`<ellipse cx="${x}" cy="${y}" rx="2.6" ry="3.4" fill="#6b4a26"/>`}return s}
+ if(t==='brain'){s+=`<path d="M-8,0C-10,-12 -6,-22 -9,-30L9,-30C6,-22 10,-12 8,0Z" fill="#ede3cc" ${OL}/>`;
+  s+=`<path d="M-26,-30C-34,-44 -24,-62 -12,-60C-10,-74 8,-76 12,-62C26,-66 32,-46 24,-30Q0,-24 -26,-30Z" fill="#8a3a22" ${OL}/>`;
+  s+=`<path d="M-20,-36q6,-12 0,-20M-6,-34q8,-14 2,-30M8,-34q-6,-12 4,-24M18,-36q4,-8 -2,-18" fill="none" stroke="#5e2414" stroke-width="2"/>`;return s}
+ if(t==='ear'){s+=`<path d="M-50,-22L50,-52" stroke="#7a6248" stroke-width="9" stroke-linecap="round"/><path d="M-50,-22L50,-52" stroke="#9a8264" stroke-width="3" stroke-dasharray="4 6"/>`;
+  [[-26,-24,1],[2,-34,1.2],[28,-42,.9]].forEach(([x,y,k])=>s+=`<g transform="translate(${x},${y}) scale(${k})"><path d="M-12,0C-16,14 -6,24 4,22C14,20 16,8 10,0Q0,-4 -12,0Z" fill="#7a4632" ${OL}/><path d="M-6,4C-8,12 -2,18 4,16C10,14 10,8 6,4" fill="none" stroke="#a4664c" stroke-width="2"/></g>`);return s}
+ if(t==='bracket'){s+=`<path d="M-24,0L-22,-84Q0,-90 22,-84L24,0Z" fill="#6b4f36" ${OL}/><ellipse cx="0" cy="-84" rx="22" ry="5" fill="#b08a5e" ${OL}/><path d="M-12,-4L-11,-70M6,-6L7,-76M15,-3L15,-60" stroke="#4e3826" stroke-width="2"/>`;
+  if(d.kind==='shelf')for(let i=0;i<(d.tiers||3);i++){const y=-22-i*19,w=40-i*5;s+=`<path d="M${-w},${y}C${-w+2},${y-15} ${w-2},${y-17} ${w},${y}C${w*.6},${y+7} ${-w*.6},${y+7} ${-w},${y}Z" fill="${d.col}" stroke="${d.edge}" stroke-width="2.5"/>`}
+  if(d.kind==='tongue')s+=`<path d="M8,-56C40,-68 58,-46 48,-30C40,-20 20,-26 10,-36Z" fill="${d.col}" ${OL}/><path d="M14,-34C26,-28 40,-26 46,-32" fill="none" stroke="#eedcc0" stroke-width="3"/><ellipse cx="30" cy="-52" rx="9" ry="4" fill="#fff" opacity=".2"/>`;
+  if(d.kind==='fan')[[-50,.9],[-34,1],[-18,.8]].forEach(([y,k],i)=>{const sg=i%2?-1:1;s+=`<g transform="translate(${sg*8},${y}) scale(${sg*k},${k})"><path d="M8,0C20,-12 46,-10 48,4C40,12 18,10 8,0Z" fill="${d.col}" ${OL}/><path d="M12,2L44,6M14,4L40,9M12,0L46,1" stroke="${d.edge}" stroke-width=".8"/></g>`});
+  return s}
+ if(t==='clump'){s+=`<path d="M-40,0L-36,-22Q0,-30 36,-22L40,0Z" fill="#6b4f36" ${OL}/><ellipse cx="0" cy="-24" rx="37" ry="6" fill="#b08a5e" ${OL}/>`;
+  [[-20,-18,.72],[20,-20,.68],[0,-22,.85]].forEach(([x,y,k])=>s+=`<g transform="translate(${x},${y}) scale(${k})">${gilled(d.sub)}</g>`);return s}
+ return s;
+}
+const SC={puffball:.8,parasol:.82,oyster:.85,chicken:.85,beefsteak:.85,sulphur:.85,funeral:.85,jellyear:.85,shaggy:.8,morel:.82};
+function pippin(){const K='#1b1b1b',O='stroke="#4a4a4a" stroke-width="1.1"';return`<g class="bob"><g class="tail"><path d="M-31,-37C-38,-45 -43,-49 -47,-46C-46,-40 -40,-35 -32,-30Z" fill="#fbfaf6" stroke="#333" stroke-width="1.1"/><path d="M-31,-37C-34,-40 -36,-41 -38,-40C-37,-36 -35,-33 -32,-30Z" fill="${K}"/><path d="M-46,-45c-2,2 -2,4 0,6" stroke="#777" fill="none"/></g>
+<rect x="-27" y="-22" width="10" height="22" rx="4" fill="#fbfaf6" stroke="#333" stroke-width="1.2"/><rect x="-15" y="-22" width="10" height="21" rx="4" fill="#efede6" stroke="#333" stroke-width="1.2"/><rect x="13" y="-22" width="10" height="22" rx="4" fill="#fbfaf6" stroke="#333" stroke-width="1.2"/><rect x="24" y="-22" width="10" height="21" rx="4" fill="#efede6" stroke="#333" stroke-width="1.2"/>
+<g fill="#2a2a2a">${[[-24,-14],[-20,-8],[-23,-4],[-10,-15],[-9,-8],[16,-15],[19,-9],[17,-4],[28,-14],[30,-7]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.3"/>`).join('')}</g>
+<ellipse cx="0" cy="-31" rx="35" ry="15" fill="#fbfaf6" stroke="#333" stroke-width="1.1"/><path d="M-6,-45C6,-48 26,-46 33,-38C36,-31 33,-27 28,-27C22,-31 14,-32 8,-32C2,-33 -4,-37 -6,-45Z" fill="${K}"/><path d="M-34,-34C-34,-42 -26,-46 -17,-45C-15,-39 -19,-31 -25,-24C-31,-24 -34,-28 -34,-34Z" fill="${K}"/><g fill="#2a2a2a">${[[-12,-24],[-6,-27],[0,-22],[18,-21],[24,-19],[29,-22],[-10,-38],[-13,-33],[22,-17]].map(([x,y],n)=>`<circle cx="${x}" cy="${y}" r="${n%3?1:1.4}"/>`).join('')}</g>
+<path d="M17,-40C22,-48 29,-52 34,-52L36,-36C30,-30 24,-28 17,-30Z" fill="${K}"/>
+<g class="nose"><ellipse cx="37" cy="-50" rx="13.5" ry="11.5" fill="${K}" ${O}/><ellipse cx="50" cy="-43" rx="10.5" ry="7" fill="#222" ${O}/><path d="M53,-38q5,7 -1,8q-4,-1 -3,-6Z" fill="#e8738a" stroke="#b9506a" stroke-width=".8"/><circle cx="59.5" cy="-45" r="3.4" fill="#090909"/><circle cx="42" cy="-52" r="2.6" fill="#5a3a22"/><circle cx="42" cy="-52" r="1.5" fill="#1a0f08"/><circle cx="42.8" cy="-52.8" r=".7" fill="#fff"/></g>
+<path d="M27,-56C21,-48 19,-32 23,-24C27,-19 35,-23 36,-30C37,-40 35,-50 31,-56Z" fill="#141414" stroke="#3a3a3a" stroke-width="1"/><path d="M23,-27q2,4 5,2q2,4 5,0q2,3 4,-1" stroke="#141414" stroke-width="2.2" fill="none"/><path d="M27,-48q-2,6 0,12M31,-46q-1,6 1,12" stroke="#3a3a3a" fill="none"/></g>`}
+function face(){return pippin()}
+function baxter(){const Y='#e2b56e',D='#c99550',O='stroke="#8a6434" stroke-width="1.1"';return`<g class="bob"><g class="tail"><path d="M-33,-48C-46,-58 -56,-64 -62,-62C-58,-56 -48,-50 -34,-42Z" fill="${Y}" ${O}/></g>
+<rect x="-29" y="-36" width="10" height="36" rx="4" fill="${Y}" ${O}/><rect x="-16" y="-36" width="10" height="35" rx="4" fill="${D}" ${O}/><rect x="15" y="-36" width="10" height="36" rx="4" fill="${Y}" ${O}/><rect x="27" y="-36" width="10" height="35" rx="4" fill="${D}" ${O}/>
+<ellipse cx="0" cy="-46" rx="38" ry="15" fill="${Y}" ${O}/>
+<path d="M20,-54C26,-64 32,-70 38,-70L42,-52C36,-46 28,-44 20,-46Z" fill="${Y}"/><path d="M29,-66Q35,-58 39,-48" stroke="#6a4024" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M29.5,-64Q35,-57 38.5,-49" stroke="#8b5a34" stroke-width="1.6" fill="none"/><circle cx="39" cy="-47" r="1.8" fill="none" stroke="#b9a27a" stroke-width="1"/><circle cx="39.5" cy="-41.5" r="4" fill="#2f6fd0" stroke="#1d4a94" stroke-width=".8"/>
+<g class="nose"><ellipse cx="42" cy="-70" rx="14" ry="12" fill="${Y}" ${O}/><path d="M48,-70C58,-71 64,-66 64,-60C62,-56 54,-56 48,-58Z" fill="${Y}" ${O}/><ellipse cx="63" cy="-63" rx="3.6" ry="3" fill="#2a1d14"/><path d="M54,-56q4,2 8,0" stroke="#8a6434" fill="none"/><circle cx="47" cy="-73" r="2.2" fill="#3a2414"/><circle cx="47.7" cy="-73.7" r=".7" fill="#fff"/></g>
+<path d="M33,-78C28,-74 27,-64 30,-58C33,-56 37,-58 38,-62C39,-68 38,-75 36,-79Z" fill="${D}" ${O}/></g>`}
+function bone(){return`<path d="M-7,-2h14M-7,2h14" stroke="#d9a35a" stroke-width="4"/><circle cx="-8" cy="-2.5" r="2.6" fill="#d9a35a"/><circle cx="-8" cy="2.5" r="2.6" fill="#d9a35a"/><circle cx="8" cy="-2.5" r="2.6" fill="#d9a35a"/><circle cx="8" cy="2.5" r="2.6" fill="#d9a35a"/>`}
+function latteCup(x,y){return`<g transform="translate(${x},${y})"><ellipse cx="0" cy="10" rx="25" ry="5" fill="#ece6da" stroke="#cfc6b6"/><path d="M15,-2C26,-4 28,7 14,7" fill="none" stroke="#f3efe6" stroke-width="3.2"/><path d="M-19,-6Q-17,9 0,10Q17,9 19,-6Z" fill="#f3efe6" stroke="#d8d0c0"/><ellipse cx="0" cy="-6" rx="19" ry="4.2" fill="#f3efe6"/><ellipse cx="0" cy="-5.6" rx="16" ry="3.2" fill="#9a5f33"/><path d="M0,-3.6C-6,-5.5 -5,-8 -2.2,-7.6C-1,-7.4 0,-6.6 0,-6.1C0,-6.6 1,-7.4 2.2,-7.6C5,-8 6,-5.5 0,-3.6Z" fill="#f6ead6"/></g>`}
+function cafeArt(){
+ let s=`<rect width="600" height="340" fill="#7a4e33"/><rect x="0" y="230" width="600" height="110" fill="#a8774f"/><path d="M0,230h600" stroke="#5b3a26" stroke-width="4"/>`;
+ s+=`<rect x="40" y="40" width="200" height="130" rx="8" fill="#a9d2e8" stroke="#4a2e1d" stroke-width="8"/><path d="M140,40v130M40,105h200" stroke="#4a2e1d" stroke-width="6"/><path d="M40,150C80,120 120,150 160,128C190,112 220,140 240,130V170H40Z" fill="#7fae5a"/><path d="M60,170L75,120L90,170Z M180,170L198,110L216,170Z" fill="#2f5a3a"/>`;
+ s+=`<path d="M20,22Q160,52 300,22Q440,52 580,22" fill="none" stroke="#3a2416" stroke-width="2"/>`;
+ {let k=0;for(const[a,c,b]of[[[20,22],[160,52],[300,22]],[[300,22],[440,52],[580,22]]])for(let i=1;i<=10;i++){const t=i/11,u=1-t,x=u*u*a[0]+2*u*t*c[0]+t*t*b[0],y=u*u*a[1]+2*u*t*c[1]+t*t*b[1];s+=`<path d="M${x},${y}v5" stroke="#3a2416" stroke-width="2"/><rect x="${x-2.5}" y="${y+4}" width="5" height="3" fill="#3a2416"/><ellipse cx="${x}" cy="${y+11}" rx="4" ry="5" fill="${['#f6c76b','#e8573f','#7fc48a','#f3efe0'][k++%4]}"/>`}}
+ s+=`<rect x="330" y="110" width="230" height="120" rx="6" fill="#4a2e1d"/><rect x="350" y="70" width="80" height="60" rx="6" fill="#b9bcc0" stroke="#6f7378" stroke-width="3"/><circle cx="375" cy="100" r="9" fill="#2b2b2b"/><rect x="398" y="92" width="22" height="6" fill="#2b2b2b"/><rect x="438" y="68" width="58" height="26" rx="4" fill="#f3e7cf"/><text x="467" y="86" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" fill="#5b3a26">LATTE</text>`;
+ s+=`<g id="jar" role="button" tabindex="0" aria-label="Jar of dog treats" style="cursor:pointer"><rect x="496" y="56" width="58" height="66" fill="transparent"/><rect x="503" y="64" width="44" height="46" rx="8" fill="rgba(220,235,240,.55)" stroke="#e9f2f4" stroke-width="2.5" class="jarGlass"/><rect x="500" y="58" width="50" height="9" rx="3" fill="#b5462e"/>${[[512,100,20],[530,98,-15],[520,88,35],[538,86,-30],[512,80,10]].map(([x,y,r])=>`<g transform="translate(${x},${y}) rotate(${r})">${bone()}</g>`).join('')}<rect x="508" y="90" width="34" height="0" /></g>`;
+ s+=`<ellipse cx="200" cy="235" rx="120" ry="14" fill="#5b3a26"/><rect x="190" y="235" width="20" height="70" fill="#5b3a26"/>${latteCup(160,226)}${latteCup(236,228)}`;
+ s+=`<g transform="translate(250,326)"><ellipse cx="0" cy="3" rx="30" ry="4" fill="rgba(40,25,15,.25)"/><path d="M-27,-10L-23,0Q0,6 23,0L27,-10Z" fill="#9aa3aa"/><path d="M-25,-6Q0,0 25,-6" stroke="#c4cbd0" stroke-width="1.5" fill="none"/><ellipse cx="0" cy="-10" rx="27" ry="6.5" fill="#dfe4e8" stroke="#8a9399" stroke-width="1"/><ellipse cx="0" cy="-9.5" rx="21" ry="4.4" fill="#6fa8cf"/><path d="M-9,-11q5,-1.6 10,0" stroke="#d8eef8" stroke-width="1.3" fill="none"/></g>`;
+ s+=`<g data-dog="Pippin" role="button" tabindex="0" aria-label="Pippin" style="cursor:pointer" transform="translate(120,318) scale(.95)"><g class="hopper"><rect x="-56" y="-80" width="124" height="84" fill="transparent"/>${pippin()}</g></g><g data-dog="Baxter" role="button" tabindex="0" aria-label="Baxter" style="cursor:pointer" transform="translate(340,322) scale(-.9,.9)"><g class="hopper"><rect x="-64" y="-92" width="134" height="96" fill="transparent"/>${baxter()}</g></g>`;
+ return s;
+}
+
+function fit(svg,pad=8){const g=svg.querySelector('.fit');if(!g)return;try{const b=g.getBBox();if(b.width)svg.setAttribute('viewBox',`${b.x-pad} ${b.y-pad} ${b.width+pad*2} ${b.height+pad*2}`)}catch(e){}}
+
+function tree(k,x,sc,w,r){
+ const b=372;let s=`<g transform="translate(${x},${b}) scale(${sc})">`;const L=w.leaf;
+ if(k==='beech'){s+=`<path d="M-10,0L-8,-190L8,-190L10,0Z" fill="#8f8c86"/><path d="M-3,-150L-30,-200M3,-120L30,-170" stroke="#8f8c86" stroke-width="6"/>`;
+  [[-40,-215,55,40],[30,-225,60,45],[0,-265,55,40],[-60,-180,35,25],[62,-185,38,26]].forEach(([cx,cy,rx,ry],i)=>s+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${L[i%3]}"/>`)}
+ if(k==='oak'){s+=`<path d="M-18,0L-12,-120L12,-120L18,0Z" fill="#5b4330"/><path d="M-6,-100L-45,-150M6,-95L50,-140" stroke="#5b4330" stroke-width="10"/>`;
+  [[-60,-160,55,42],[55,-160,58,44],[0,-200,70,50],[-20,-140,40,30],[30,-130,40,28]].forEach(([cx,cy,rx,ry],i)=>s+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${L[i%3]}"/>`)}
+ if(k==='birch'){s+=`<rect x="-7" y="-210" width="14" height="210" fill="#f3f1ea"/>`;for(let i=0;i<9;i++)s+=`<rect x="${i%2?-7:-2}" y="${-200+i*22}" width="${6+i%3*2}" height="3" fill="#2a2a2a"/>`;
+  [[-25,-210,30,22],[25,-225,32,24],[0,-250,30,22]].forEach(([cx,cy,rx,ry],i)=>s+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${L[i%3]}"/>`)}
+ if(k==='pine'){s+=`<rect x="-7" y="-150" width="14" height="150" fill="#6e4b33"/>`;[[-150,60],[-195,50],[-235,38]].forEach(([y,hw])=>s+=`<path d="M${-hw},${y}L0,${y-70}L${hw},${y}Z" fill="#244a33"/>`)}
+ if(k==='bare'){s+=`<path d="M-9,0L-6,-170L6,-170L9,0Z" fill="#6f6660"/>`;[[-4,-120,-50,-180],[4,-100,55,-160],[-3,-160,-30,-220],[3,-150,35,-215],[-30,-150,-60,-160],[30,-140,70,-150]].forEach(([a,b2,c,d2])=>s+=`<path d="M${a},${b2}L${c},${d2}" stroke="#6f6660" stroke-width="4" stroke-linecap="round"/>`)}
+ if(k==='holly'){s+=`<rect x="-6" y="-60" width="12" height="60" fill="#5b4330"/>`;[[0,-110,50,55],[-30,-80,35,30],[30,-80,35,30]].forEach(([cx,cy,rx,ry])=>s+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#1f4a2e"/>`);for(let i=0;i<10;i++)s+=`<circle cx="${(r()-.5)*80}" cy="${-70-r()*80}" r="3.5" fill="#d32a22"/>`}
+ if(k==='hedge'){[[-60,-40,50,40],[0,-50,60,48],[60,-38,50,38]].forEach(([cx,cy,rx,ry],i)=>s+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${['#3f6b2f','#4a7a36','#36602a'][i]}"/>`)}
+ return s+'</g>';
+}
+function ground(w,r){
+ let s='';
+ for(let i=0;i<70;i++){const x=r()*800,y=360+r()*195;
+  if(w.det==='leaves')s+=`<ellipse cx="${x}" cy="${y}" rx="5" ry="2.5" transform="rotate(${r()*180} ${x} ${y})" fill="${w.leaf[i%3]}" opacity=".85"/>`;
+  else if(w.det==='grass')s+=`<path d="M${x},${y}l-3,-10M${x},${y}l1,-12M${x},${y}l4,-9" stroke="${['#4c7a2e','#6a9a40','#3e6a26'][i%3]}" stroke-width="2" fill="none"/>`;
+  else if(w.det==='bluebell'){s+=`<path d="M${x},${y}l0,-10" stroke="#4c7a2e" stroke-width="1.5"/><circle cx="${x+1}" cy="${y-10}" r="2.6" fill="#6a64c9"/><circle cx="${x+3}" cy="${y-6}" r="2.2" fill="#7c77d6"/>`}
+  else if(w.det==='heather')s+=`<circle cx="${x}" cy="${y}" r="${2+r()*2.5}" fill="${['#8a4f7a','#a9708f','#6d3d60'][i%3]}"/>`;
+  else if(w.det==='frost')s+=`<path d="M${x},${y}l-3,-7M${x},${y}l2,-8" stroke="#9fb0a6" stroke-width="2"/><circle cx="${x}" cy="${y-1}" r="1.5" fill="#fff"/>`;
+ }
+ return s;
+}
+function pile(w){const c=w.pile;let s=`<path d="M-42,4C-38,-22 -12,-34 4,-30C22,-34 40,-20 44,4Z" fill="${c[0]}" ${OL}/>`;
+ for(let i=0;i<14;i++){const x=-34+(i*37)%68,y=-4-((i*13)%22);s+=`<ellipse cx="${x}" cy="${y}" rx="8" ry="3.6" transform="rotate(${(i*47)%180} ${x} ${y})" fill="${c[i%3]}" stroke="rgba(0,0,0,.25)" stroke-width=".6"/>`}
+ return s+'<text x="0" y="-38" text-anchor="middle" font-family="Fredoka" font-size="18" fill="#fff" stroke="rgba(0,0,0,.45)" stroke-width="3" paint-order="stroke">?</text>'}
+
+// ---------- screens ----------
+function show(id){['home','walk','guide','cafe'].forEach(x=>$('#'+x).style.display=x===id?'block':'none');$('#navMap').setAttribute('aria-current',id==='home'||id==='walk');$('#navGuide').setAttribute('aria-current',id==='guide');$('#navCafe').setAttribute('aria-current',id==='cafe');scrollTo(0,0)}
+function starSVG(on,sz=22){return`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="${on?'#f2b632':'none'}" stroke="${on?'#c98a12':'#9aa89c'}" stroke-width="1.6"/></svg>`}
+function stars(n,sz){return[0,1,2].map(i=>starSVG(i<n,sz)).join('')}
+
+function miniWalk(w){const r=rng(7);const it=SP[w.items[0][0]];
+ return`<svg viewBox="0 0 400 170" aria-hidden="true"><defs><linearGradient id="m${w.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${w.sky[0]}"/><stop offset="1" stop-color="${w.sky[1]}"/></linearGradient></defs><rect width="400" height="170" fill="url(#m${w.id})"/><g transform="scale(.5) translate(0,-40)">${w.trees.map(t=>tree(t[0],t[1],t[2],w,r)).join('')}</g><path d="M0,140C120,128 260,145 400,132L400,170L0,170Z" fill="${w.ground}"/><g transform="translate(300,160) scale(.55)">${shroom(it.d)}</g><g transform="translate(90,162) scale(.55)">${pippin()}</g></svg>`}
+function renderHome(){
+ const r=rng(3),w=WALKS[3];
+ $('#heroArt').innerHTML=`<defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2c98a"/><stop offset="1" stop-color="#f8e8c8"/></linearGradient></defs><rect width="640" height="400" fill="url(#hs)"/>
+ <g transform="translate(0,-20) scale(.82)">${w.trees.map(t=>tree(t[0],t[1],t[2],w,r)).join('')}</g>
+ <path d="M0,280C180,262 380,292 640,270L640,400L0,400Z" fill="#8b5a2b"/>${ground(Object.assign({},w),rng(9)).replace(/cy="(\d+\.?\d*)"/g,(m,a)=>`cy="${(+a)*.62+110}"`)}
+ <g transform="translate(400,372) scale(.9)">${shroom(SP.chanterelle.d)}</g><g transform="translate(470,385) scale(.8)">${shroom(SP.cep.d)}</g><g transform="translate(560,360) scale(.7)">${shroom(SP.flyagaric.d)}</g>
+ <g transform="translate(275,378)"><path d="M-48,-40L-40,0L40,0L48,-40Z" fill="#b07a3c" stroke="#6b4520" stroke-width="2"/><path d="M-46,-30H46M-44,-18H44M-42,-7H42" stroke="#7d5226" stroke-width="2"/><path d="M-40,-40C-40,-90 40,-90 40,-40" fill="none" stroke="#7d5226" stroke-width="6"/><g transform="translate(-14,-38) scale(.45)">${shroom(SP.chanterelle.d)}</g><g transform="translate(16,-36) scale(.4)">${shroom(SP.cep.d)}</g></g>
+ <g transform="translate(120,384) scale(1.5)">${pippin()}</g>`;
+ $('#walkGrid').innerHTML=WALKS.map((w,i)=>`<button class="walk" data-w="${i}">${miniWalk(w)}<div><h3>${w.n}</h3><small>${w.s} · ${w.items.length} mushrooms · ${w.sub}</small><div class="stars" aria-label="${save.stars[w.id]||0} of 3 stars">${stars(save.stars[w.id]||0,20)}</div></div></button>`).join('');
+}
+
+// ---------- walk ----------
+let G=null;
+function startWalk(i){
+ const w=WALKS[i],r=rng(i*31+5);
+ const items=w.items.map((it,j)=>({id:it[0],hid:!!it[1],x:SLOTS[j][0],y:SLOTS[j][1],done:false}));
+ G={wi:i,w,items,score:0,treats:3,basket:[],good:0,bad:[],deadly:0,pip:{x:70,y:530,f:1},cur:-1};
+ let s=`<svg id="scene" viewBox="0 0 800 560" role="group" aria-label="${w.n}"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${w.sky[0]}"/><stop offset="1" stop-color="${w.sky[1]}"/></linearGradient></defs><rect width="800" height="560" fill="url(#sk)"/>`;
+ s+=`<path d="M0,270C150,210 300,262 420,232C560,196 680,250 800,220L800,560L0,560Z" fill="${w.hill}"/>`;
+ if(w.river)s+=`<path d="M0,322C200,300 500,330 800,306L800,334C500,356 200,330 0,350Z" fill="#6fa8c9"/><path d="M80,326h40M300,322h50M560,326h30" stroke="#d7ecf5" stroke-width="2"/>`;
+ s+=w.trees.map(t=>tree(t[0],t[1],t[2],w,r)).join('');
+ s+=`<path d="M0,352C200,334 420,364 800,340L800,560L0,560Z" fill="${w.ground}"/>`+ground(w,r);
+ const order=items.map((it,j)=>j).sort((a,b)=>items[a].y-items[b].y);
+ order.forEach(j=>{const it=items[j],sp=SP[it.id],k=(SC[it.id]||.9)*1.35;
+  s+=`<g class="m${it.hid?' hid':''}" id="m${j}" data-i="${j}" tabindex="${it.hid?-1:0}" role="button" aria-label="Mystery mushroom ${j+1}" transform="translate(${it.x},${it.y})"><g class="pp"><rect x="-66" y="-140" width="132" height="152" fill="transparent"/><g class="sh" data-k="${k}" transform="scale(${k})">${shroom(sp.d)}</g><g class="badge"></g></g></g>`;
+  if(it.hid)s+=`<g class="pile" id="p${j}" data-i="${j}" tabindex="0" role="button" aria-label="A suspicious pile of leaves" transform="translate(${it.x},${it.y+4})">${pile(w)}</g>`;
+ });
+ s+=`<g id="pipPos" style="transform:translate(${G.pip.x}px,${G.pip.y}px)"><g id="pipFlip" transform="scale(1.15)">${pippin()}</g></g>`;
+ if(w.snow){const rs=rng(4);for(let i=0;i<60;i++)s+=`<circle cx="${rs()*800}" cy="${rs()*560}" r="${1+rs()*2.2}" fill="#fff" opacity=".8"/>`}
+ s+='</svg>';
+ $('#stage').innerHTML=s;
+ $('#wTitle').firstChild.nodeValue=w.n;$('#wSub').textContent=`${w.s} · ${w.sub}`;
+ $('#sayFace').innerHTML=face();
+ say(w.intro);upd();show('walk');
+}
+function upd(){
+ const left=G.items.filter(x=>!x.done).length,hid=G.items.filter(x=>x.hid).length;
+ $('#sScore').textContent=`${G.score} pts`;$('#sBasket').textContent=G.w.look?`Correct IDs ${G.good}`:`Basket ${G.basket.length}`;$('#sLeft').textContent=`${left} to check`;
+ $('#bSniff').disabled=!hid;$('#bSniff').textContent=hid?`Pippin, sniff! (${hid} hidden)`:'Nothing left to sniff out';
+}
+function say(t){$('#sayTxt').textContent=t}
+function movePip(x,y,cb){
+ const f=x<G.pip.x?-1:1;const tx=Math.max(40,Math.min(760,x-72*f)),ty=Math.min(552,y+10);
+ const pp=$('#pipPos');$('#pipFlip').setAttribute('transform',`scale(${1.15*f},1.15)`);
+ pp.classList.add('moving');pp.style.transform=`translate(${tx}px,${ty}px)`;G.pip={x:tx,y:ty,f};
+ setTimeout(()=>{pp.classList.remove('moving');pp.classList.add('sniff');setTimeout(()=>pp.classList.remove('sniff'),700);cb&&cb()},820);
+}
+function sniff(j){
+ if(j==null)j=G.items.findIndex(x=>x.hid);if(j<0)return;
+ const it=G.items[j];say('Pippin puts his nose down and zig-zags off...');
+ movePip(it.x,it.y,()=>{it.hid=false;$('#p'+j)?.remove();const m=$('#m'+j);m.classList.remove('hid');m.setAttribute('tabindex','0');m.querySelector('.pp').classList.add('pop');
+  say(pick(['Found one! Pippin\'s tail is a blur.','Pippin paws at the leaves, then sits proudly. Something\'s there!','Snuffle, snuffle... ta-da! Pippin points with his nose.']));upd()});
+}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function tapM(j){const it=G.items[j];if(it.done||it.hid)return;movePip(it.x,it.y,()=>openCard(it.id,j))}
+
+// ---------- card ----------
+function clueHTML(sp){return sp.c.map((c,i)=>`<dt>${LAB[i]}</dt><dd>${c}</dd>`).join('')}
+function artHTML(sp){return`<g class="fit"><ellipse cx="0" cy="2" rx="46" ry="5" fill="rgba(60,50,20,.18)"/>${shroom(sp.d)}</g>`}
+function pillHTML(e){return`<span class="pill" style="background:${CAT[e][1]}">${CAT[e][0]}</span>`}
+function openCard(id,j,guide){
+ const sp=SP[id];G&&(G.cur=j);
+ $('#cArt').innerHTML=artHTML(sp);$('#clues').innerHTML=clueHTML(sp);$('#hintTxt').hidden=true;
+ if(guide){$('#cTitle').textContent=sp.n;$('#cLat').innerHTML=`${sp.l} &nbsp;${pillHTML(sp.e)}`;$('#acts').hidden=true;$('#res').hidden=false;
+  $('#res').innerHTML=`<p><b>Verdict:</b> ${sp.r}</p><p><b>Watch out for:</b> ${sp.k}</p><div class="acts"><button class="pri" data-close>Close</button></div>`}
+ else{$('#cTitle').textContent='Mystery mushroom';$('#cLat').textContent='Check every clue. Basket, or leave it?';$('#acts').hidden=false;$('#res').hidden=true;
+  const lk=G.w.look;$('#bPick').textContent=lk?'Looks edible':'Into the basket';$('#bLeave').textContent=lk?'Not for eating':'Leave it be';if(lk)$('#cLat').textContent='Look, don\'t pick: would this one be edible?';$('#bHint').disabled=!G.treats;$('#bHint').textContent=G.treats?`Ask Pippin (${G.treats} treat${G.treats>1?'s':''} left)`:'Pippin is out of treats'}
+ $('#card').hidden=false;fit($('#cArt'),10);(guide?$('#res button'):$('#bPick')).focus();
+}
+function closeCard(){$('#card').hidden=true;if(G&&$('#walk').style.display==='block'){const j=G.cur;G.cur=-1;$('#m'+j)?.focus({preventScroll:true});if(G.items.every(x=>x.done))setTimeout(baxIn,400)}}
+function baxIn(){const sv=$('#scene');if(!sv)return summary();const tx=Math.min(780,G.pip.x+150),ty=G.pip.y;const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='baxPos';g.style.transition='transform 1.3s ease-out';g.style.transform='translate(900px,'+ty+'px)';g.innerHTML=`<g class="moving" transform="scale(-1.3,1.3)">${baxter()}</g>`;sv.appendChild(g);$('#pipFlip').setAttribute('transform','scale(1.15,1.15)');say('Who\'s that bounding through the trees? It\'s Baxter! Tails go into overdrive as he and Pippin say hello.');requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transform=`translate(${tx}px,${ty}px)`}));setTimeout(()=>{g.firstChild.classList.remove('moving');$('#pipPos').classList.add('sniff')},1300);setTimeout(summary,2900)}
+function decide(take){
+ const j=G.cur,it=G.items[j],sp=SP[it.id],ok=good(sp.e);let pts,head,col,line;
+ if(G.w.look){const rt=take===ok;pts=rt?10:0;head=rt?'Spot on!':(ok?'Not quite: that one is edible.':(sp.e==='deadly'?'Careful: that one is deadly.':'Not quite: that one isn\'t for eating.'));col=rt?'#2f8a4c':(ok?'#4b6b8a':CAT[sp.e][1]);line=rt?pick(['Pippin wags his approval. Left for the woods, as it should be.','Pippin gives you a proud look, then sniffs the next tree.']):'Pippin tilts his head. Good thing it stays in the woods today.';if(rt)G.good++;else G.bad.push(it.id);if(!rt&&sp.e==='deadly')G.deadly++}
+ else if(take&&ok){pts=10;head='Good find!';col='#2f8a4c';line=pick(['Pippin does a happy spin.','Pippin sniffs the basket approvingly.','Pippin wags so hard his whole back end wiggles.']);G.basket.push(it.id);G.good++}
+ else if(take){pts=sp.e==='deadly'?-15:-10;head=sp.e==='deadly'?'Stop! That one is deadly.':'Oh no, that one\'s not for eating.';col=CAT[sp.e][1];line='Pippin plonks himself down and won\'t budge until it\'s out of the basket.';G.bad.push(it.id);if(sp.e==='deadly')G.deadly++}
+ else if(ok){pts=2;head='A safe choice.';col='#4b6b8a';line='If in doubt, leave it out. Pippin approves of caution, though he did fancy that one.'}
+ else{pts=10;head='Well spotted!';col='#2f8a4c';line='Pippin gives you a proud look. Good call.';G.good++}
+ G.score+=pts;it.done=true;save.seen[it.id]=1;store();
+ const m=$('#m'+j);m.classList.add('done');m.setAttribute('aria-label',`${sp.n}, checked`);
+ const right=take===ok;
+ const sh=m.querySelector('.sh');let top=-100;try{top=sh.getBBox().y*(+sh.dataset.k)-18}catch(e){}
+ m.querySelector('.badge').innerHTML=`<g transform="translate(0,${top+100})"><circle cx="0" cy="-100" r="14" fill="${right?'#2f8a4c':ok?'#4b6b8a':'#cf3a26'}" stroke="#fff" stroke-width="3"/><path d="${right?'M-6,-100l4,5l8,-10':ok?'M-6,-100h12':'M-5,-105l10,10M5,-105l-10,10'}" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>`;
+ $('#cTitle').textContent=sp.n;$('#cLat').innerHTML=`${sp.l} &nbsp;${pillHTML(sp.e)}`;$('#acts').hidden=true;$('#hintTxt').hidden=true;
+ $('#res').innerHTML=`<div class="verdict" style="background:${col}"><h3>${head} ${pts>0?'+':''}${pts||''}</h3><p>${line}</p></div><p>${sp.r}</p><p><b>Watch out for:</b> ${sp.k}</p><div class="acts"><button class="pri" data-close>Carry on walking</button></div>`;
+ $('#res').hidden=false;$('#res button').focus();say(line);upd();
+}
+function summary(){
+ const n=G.items.length,max=n*10,ratio=G.score/max;let st=3;if(G.bad.length)st=2;if(G.deadly)st=1;if(!G.bad.length&&ratio<.6)st=2;if(G.w.look)st=ratio>=.9?3:ratio>=.6?2:1;
+ const id=G.w.id;save.stars[id]=Math.max(save.stars[id]||0,st);save.best[id]=Math.max(save.best[id]??-999,G.score);store();
+ const msg=G.w.look?(st===3?'Every one identified. Pippin reckons you know Bernwood better than he does.':st===2?'A good look round, with a few to brush up on in the field guide.':'Plenty to learn here. The field guide will help, then try again.'):st===3?'A perfect walk. Pippin thinks you are the best forager in Oxfordshire.':st===2?'A good walk, with a few lessons learnt.':'Home safely, but Pippin had to step in with a deadly one. Try again?';
+ $('#sumBody').innerHTML=`<h2 id="sTitle">Walk complete!</h2><div class="stars">${stars(st,40)}</div><p><b>${G.score} of ${max} points.</b> ${msg}</p>
+ ${G.w.look?`<p>Nothing picked: Bernwood\'s fungi stay where they are.</p>${G.bad.length?`<p><b>To brush up on:</b></p><ul>${G.bad.map(x=>`<li>${SP[x].n} (${CAT[SP[x].e][0].toLowerCase()})</li>`).join('')}</ul>`:''}`:G.basket.length?`<p><b>In the basket:</b></p><ul>${G.basket.map(x=>`<li>${SP[x].n}</li>`).join('')}</ul>`:'<p>The basket is empty this time, which is never a bad outcome.</p>'}
+ ${!G.w.look&&G.bad.length?`<p><b>Pippin made you put back:</b></p><ul>${G.bad.map(x=>`<li>${SP[x].n} (${CAT[SP[x].e][0].toLowerCase()})</li>`).join('')}</ul>`:''}
+ <p>Baxter has joined the walk, and everyone is ready for a warm drink.</p><div class="acts"><button class="pri" id="sCafe">Off to the café</button><button id="sAgain">Walk again</button><button id="sMap">Back to the walks</button></div>`;
+ $('#sumM').hidden=false;$('#sCafe').focus();
+}
+
+// ---------- guide ----------
+function renderGuide(){
+ const seen=IDS.filter(x=>save.seen[x]).length;
+ $('#gCount').textContent=`${seen} of ${IDS.length} species found. Check a mushroom on a walk to add it here.`;
+ $('#gGrid').innerHTML=IDS.map(id=>{const sp=SP[id],s=save.seen[id];return`<button class="gc${s?'':' locked'}" data-g="${id}" ${s?'':'aria-disabled="true"'}><svg viewBox="-62 -112 124 120" aria-hidden="true"><g class="fit">${shroom(sp.d)}</g></svg><b>${s?sp.n:'Not found yet'}</b>${s?pillHTML(sp.e):''}</button>`}).join('');
+ document.querySelectorAll('#gGrid svg').forEach(x=>fit(x,6));
+}
+
+// ---------- café latte art ----------
+const L={shape:'heart',punch:0,dir:0,down:false,x:160,y:160,lx:160,ly:160,raf:0,done:false,V:0,mix:0,high:true,shift:false,full:false};
+const cup=$('#lCup'),cx=cup.getContext('2d'),gd=$('#lGuide'),gx=gd.getContext('2d');
+const mk=document.createElement('canvas');mk.width=mk.height=320;const mx=mk.getContext('2d');
+const tg=document.createElement('canvas');tg.width=tg.height=320;const tx2=tg.getContext('2d');
+cx.scale(2,2);gx.scale(2,2);
+function shapePath(c,sh){const X=160,Y=160;c.beginPath();
+ if(sh==='heart'){c.moveTo(X,Y+72);c.bezierCurveTo(X-100,Y+5,X-78,Y-82,X,Y-32);c.bezierCurveTo(X+78,Y-82,X+100,Y+5,X,Y+72);c.closePath()}
+ else if(sh==='tulip'){[[Y+42,58,28],[Y-4,48,25],[Y-46,36,21]].forEach(([y,rx,ry])=>{c.moveTo(X+rx,y);c.ellipse(X,y,rx,ry,0,0,Math.PI*2)});c.moveTo(X+5,Y+66);c.ellipse(X,Y+86,5,22,0,0,Math.PI*2)}
+ else{c.moveTo(X,Y-98);c.bezierCurveTo(X+86,Y-52,X+72,Y+52,X,Y+98);c.bezierCurveTo(X-72,Y+52,X-86,Y-52,X,Y-98);c.closePath()}}
+// --- milk simulation: foam is a density field pushed around by the pour ---
+const N=160,F=new Float32Array(N*N),F2=new Float32Array(N*N),LF=new Float32Array(N*N),LF2=new Float32Array(N*N),RMIN=46,RMAX=67;
+const simC=document.createElement('canvas');simC.width=simC.height=N;const sxx=simC.getContext('2d'),IMG=sxx.createImageData(N,N);
+const NOISE=new Float32Array(N*N);for(let i=0;i<N*N;i++)NOISE[i]=Math.random();
+for(let k=0;k<3;k++)for(let i=N+1;i<N*N-N-1;i++)NOISE[i]=(NOISE[i]*2+NOISE[i-1]+NOISE[i+1]+NOISE[i-N]+NOISE[i+N])/6;
+const bgC=document.createElement('canvas');bgC.width=bgC.height=320;{const b=bgC.getContext('2d');b.fillStyle='#ece6da';b.beginPath();b.arc(160,160,159,0,7);b.fill();
+ b.fillStyle='#fbf9f4';b.beginPath();b.arc(160,160,146,0,7);b.fill();b.strokeStyle='#d7d0c2';b.lineWidth=2;b.stroke();
+ const g=b.createRadialGradient(160,160,60,160,160,140);g.addColorStop(0,'#cfc7b8');g.addColorStop(1,'#f4f0e8');b.fillStyle=g;b.beginPath();b.arc(160,160,138,0,7);b.fill()}
+const surfR=()=>RMIN+(RMAX-RMIN)*Math.min(1,L.V);
+const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+function render(){
+ const R=surfR(),R2=R*R,d=IMG.data,m=L.mix;
+ const e=[74+(150-74)*m,38+(98-38)*m,18+(56-18)*m];
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,dx=x+.5-80,dy=y+.5-80,r2=dx*dx+dy*dy,o=i*4;
+  if(r2>R2+R*2){d[o+3]=0;continue}
+  const r=Math.sqrt(r2),edge=sstep(R*.7,R,r),nz=(NOISE[i]-.5)*40*(1-m*.6);
+  let cr=e[0]*(1-.35*edge)+nz,cg=e[1]*(1-.35*edge)+nz*.6,cb=e[2]*(1-.35*edge)+nz*.3;
+  const a=sstep(.26,.48,F[i])*(1-.9*sstep(.1,.3,LF[i])),sh=.92+.08*Math.min(1,F[i]);
+  d[o]=cr+(247*sh-cr)*a;d[o+1]=cg+(236*sh-cg)*a;d[o+2]=cb+(218*sh-cb)*a;d[o+3]=255*Math.max(0,Math.min(1,R+1-r))}
+ sxx.putImageData(IMG,0,0);cx.clearRect(0,0,320,320);cx.drawImage(bgC,0,0);cx.imageSmoothingEnabled=true;cx.drawImage(simC,0,0,N,N,0,0,320,320);
+ $('#lJug').style.width=Math.min(100,L.V*100)+'%';
+}
+function step(){
+ const high=L.high!==L.shift,px=L.x/2,py=L.y/2,ux=(L.x-L.lx)/2,uy=(L.y-L.ly)/2,R=surfR();
+ L.V=Math.min(1,L.V+(high?.0042:.0032));if(!high&&Math.abs(ux)>.7){const sg=Math.sign(ux);if(L.dir&&sg!==L.dir)L.punch=Math.max(L.punch,2);L.dir=sg}if(high)L.mix=Math.min(1,L.mix+.008);
+ const early=L.V<.4,pun=!high&&!early&&L.punch>0;if(L.punch>0)L.punch--;const dep=high?0:(early?.025:.26),sig=high?5:4,ks=high?1:.6,push=high?.1:1.5,pr=high?5:12;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,dx=x+.5-80,dy=y+.5-80,rr=Math.sqrt(dx*dx+dy*dy);if(rr>R+1){F2[i]=0;LF2[i]=1;continue}
+  const rx=x-px,ry=y-py,r2=rx*rx+ry*ry,r=Math.sqrt(r2)+1e-3,s=push*Math.exp(-r/pr),w=Math.exp(-r2/(2*sig*sig))*ks,wall=Math.min(1,Math.max(0,(R-rr)/5));
+  const vx=(rx/r*s+ux*w)*wall,vy=(ry/r*s+uy*w)*wall;
+  let sxp=x-vx,syp=y-vy;sxp=Math.max(0,Math.min(N-1.001,sxp));syp=Math.max(0,Math.min(N-1.001,syp));
+  const x0=sxp|0,y0=syp|0,fx=sxp-x0,fy=syp-y0,j=y0*N+x0;
+  let f=(F[j]*(1-fx)+F[j+1]*fx)*(1-fy)+(F[j+N]*(1-fx)+F[j+N+1]*fx)*fy;
+  let c=(LF[j]*(1-fx)+LF[j+1]*fx)*(1-fy)+(LF[j+N]*(1-fx)+LF[j+N+1]*fx)*fy;
+  if(pun&&r<3.2){f*=.4;c=1}
+  else if(dep){const ad=dep*Math.exp(-r2/9);f+=ad;c*=1-Math.min(1,ad*10)}
+  LF2[i]=c;
+  if(early)f*=.965;
+  F2[i]=f>1?1:f}
+ F.set(F2);LF.set(LF2);
+}
+function hint(){const high=L.high!==L.shift;let t;
+ if(L.V>=1)t='The cup is full. Serve it!';else if(high)t=L.V<.4?'Pouring high: the milk dives under the crema and mixes in. Keep going until the cup reaches the line.':'Jug raised: the thin stream cuts through the foam. Use it to pull through your design.';
+ else t=L.V<.4?'Too soon! Pouring low into a near-empty cup, the foam just sinks. Raise the jug and fill to the line first.':'Pouring low: the foam floats on the surface. Hold still to grow a blob, or wiggle to make layers.';
+ $('#lTip').textContent=t}
+function tick(){if(!L.down||L.V>=1){L.raf=0;if(L.V>=1){L.down=false;$('#lServe').textContent='Cup full: serve it!';hint()}render();return}
+ step();L.lx=L.x;L.ly=L.y;render();hint();L.raf=requestAnimationFrame(tick)}
+function setHigh(h){if(L.high&&!h)L.punch=6;L.high=h;$('#jHigh').setAttribute('aria-pressed',h);$('#jLow').setAttribute('aria-pressed',!h);hint()}
+function buildMask(){const R=surfR(),m=document.createElement('canvas');m.width=m.height=N;const c=m.getContext('2d'),im=c.createImageData(N,N);
+ for(let i=0;i<N*N;i++){const x=i%N,y=(i/N)|0,dx=x+.5-80,dy=y+.5-80;if(F[i]>.4&&dx*dx+dy*dy<R*R){im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=255;im.data[i*4+3]=255}}
+ c.putImageData(im,0,0);mx.clearRect(0,0,320,320);mx.imageSmoothingEnabled=false;mx.drawImage(m,0,0,N,N,0,0,320,320)}
+const STROKE={rosetta:1,swan:1};
+function strokes(c,sh){const X=160;c.beginPath();
+ if(sh==='rosetta'){for(let k=0;k<7;k++){const y=236-k*23,w=78-k*9;c.moveTo(X-w,y-16);c.quadraticCurveTo(X,y+16,X+w,y-16)}c.moveTo(X,72);c.lineTo(X,248)}
+ else{for(let k=0;k<5;k++){const y=236-k*20,w=62-k*8,cx=128+k*2;c.moveTo(cx-w,y-14);c.quadraticCurveTo(cx,y+14,cx+w,y-14)}c.moveTo(128,250);c.lineTo(128,140);
+  c.moveTo(196,236);c.bezierCurveTo(240,214,250,150,214,124);c.bezierCurveTo(196,110,182,112,178,104)}}
+function heads(c,sh){c.beginPath();if(sh==='rosetta'){const X=160,Y=58;c.moveTo(X,Y+20);c.bezierCurveTo(X-28,Y+2,X-20,Y-22,X,Y-8);c.bezierCurveTo(X+20,Y-22,X+28,Y+2,X,Y+20)}else{c.arc(176,100,14,0,7)}}
+function tmplDraw(c,sh,fill){
+ if(!STROKE[sh]){shapePath(c,sh);fill?c.fill():c.stroke();return}
+ c.save();c.lineCap='round';c.lineJoin='round';if(fill){c.lineWidth=14;c.strokeStyle='#fff'}strokes(c,sh);c.stroke();heads(c,sh);fill?c.fill():c.stroke();c.restore()}
+function drawGuide(){gx.clearRect(0,0,320,320);$('#lTog').hidden=L.shape==='free';if(L.shape==='free'||!$('#lShow').checked)return;gx.setLineDash([7,6]);gx.lineWidth=2.5;gx.strokeStyle='rgba(255,255,255,.75)';tmplDraw(gx,L.shape,false);
+ tx2.clearRect(0,0,320,320);tx2.fillStyle='#fff';tmplDraw(tx2,L.shape,true)}
+function pos(e){const b=cup.getBoundingClientRect();return[(e.clientX-b.left)*320/b.width,(e.clientY-b.top)*320/b.height]}
+function pStart(cX,cY){if(L.done||L.V>=1)return;[L.x,L.y]=pos({clientX:cX,clientY:cY});L.lx=L.x;L.ly=L.y;L.down=true;L.dir=0;L.punch=6;document.body.classList.add('pouring');getSelection()?.removeAllRanges();if(!L.raf)L.raf=requestAnimationFrame(tick)}
+function pEnd(){L.down=false;document.body.classList.remove('pouring')}
+cup.addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches[0];pStart(t.clientX,t.clientY)},{passive:false});
+cup.addEventListener('touchmove',e=>{e.preventDefault();if(L.down){const t=e.touches[0];[L.x,L.y]=pos(t)}},{passive:false});
+for(const ev of['touchend','touchcancel'])cup.addEventListener(ev,e=>{e.preventDefault();pEnd()},{passive:false});
+for(const el of[cup,$('.cupBox')]){el.addEventListener('contextmenu',e=>e.preventDefault());el.addEventListener('selectstart',e=>e.preventDefault())}
+document.addEventListener('selectstart',e=>{if(L.down)e.preventDefault()});
+cup.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;e.preventDefault();cup.setPointerCapture(e.pointerId);pStart(e.clientX,e.clientY)});
+cup.addEventListener('pointermove',e=>{if(e.pointerType!=='touch'&&L.down)[L.x,L.y]=pos(e)});
+for(const ev of['pointerup','pointercancel'])cup.addEventListener(ev,e=>{if(e.pointerType!=='touch')pEnd()});
+function lReset(){F.fill(0);LF.fill(1);L.punch=0;L.V=0;L.mix=0;L.done=false;L.down=false;setHigh(true);$('#lServe').textContent='Serve it';$('#lServe').disabled=false;$('#lRes').hidden=true;mx.clearRect(0,0,320,320);render();drawGuide();showSteps();$('#lTip').textContent=matchMedia('(pointer:fine)').matches?'Start with the jug high and pour into the middle. Tip: hold Shift while pouring to switch the jug height.':'Start with the jug high and pour into the middle. Tap High or Low with your other thumb while you pour.'}
+function lServe(){if(L.done)return;L.done=true;L.down=false;$('#lServe').disabled=true;buildMask();
+ if(L.shape==='free'){const q=guessDesign();
+  $('#lRes').innerHTML=`<h3>Is it ${q.n}?</h3><p>Pippin and Baxter have a good look, and that's their best guess.</p><p>${q.l}</p><p>Freestyle has no score: tap Start again for a fresh cup and keep experimenting.</p>`;$('#lRes').hidden=false;$('#lRes').scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ tx2.clearRect(0,0,320,320);tx2.fillStyle='#fff';tmplDraw(tx2,L.shape,true);
+ const a=mx.getImageData(0,0,320,320).data,b=tx2.getImageData(0,0,320,320).data;let I=0,U=0;
+ for(let i=3;i<a.length;i+=8){const p=a[i]>128,q=b[i]>128;if(p&&q)I++;if(p||q)U++}
+ const sc=U?Math.round(100*I/U):0,th=STROKE[L.shape]?[45,30,14]:[65,45,20],st=sc>=th[0]?3:sc>=th[1]?2:sc>=th[2]?1:0;
+ const nm={heart:'heart',tulip:'tulip',rosetta:'rosetta',swan:'swan'}[L.shape];
+ const [h,t]=st===3?['Barista-grade!',`A beautiful ${nm}. Pippin and Baxter thump their tails against the table legs in applause.`]:st===2?['Lovely pour!',`That's definitely a ${nm}. The café owner nods approvingly.`]:st===1?['Rustic charm',`Not quite a ${nm}, but it tastes just as good. Pippin is too busy with his biscuit to notice.`]:['Abstract art','Bold and modern. Baxter tilts his head trying to work out what it is.'];
+ save.latte=save.latte||{};save.latte[L.shape]=Math.max(save.latte[L.shape]||0,sc);store();
+ $('#lRes').innerHTML=`<h3>${h}</h3><div class="stars">${stars(st,30)}</div><p><b>${sc}% match</b> with the ${nm} (your best: ${save.latte[L.shape]}%).</p><p>${t}</p><p>Don't forget the treat jar on the counter: the dogs have earned a biscuit.</p>`;$('#lRes').hidden=false;$('#lRes').scrollIntoView({block:'nearest',behavior:'smooth'})}
+const STEPS={
+ heart:['Jug high: pour into the centre until the cup reaches the line (about half full).','Jug low, right in the centre: hold still and let a round white blob grow.','When the cup is nearly full, raise the jug and pull the thin stream straight down through the blob, towards you. That makes the point of the heart.'],
+ tulip:['Jug high: pour into the centre until the cup reaches the line.','Jug low near the top of the cup: pour a small blob, then stop.','Pour a second blob just below it, pushing into the first. Repeat for three or four blobs.','Raise the jug and pull through all of them, top to bottom.'],
+ rosetta:['Jug high: pour into the centre until the cup reaches the line.','Jug low in the centre: wiggle side to side quickly while slowly moving up the cup. Layers will stack up.','At the top, raise the jug and pull the thin stream down through the middle of the layers.'],
+ swan:['Jug high: pour into the centre until the cup reaches the line.','Jug low on the left: wiggle side to side while moving up to make the wing.','Raise the jug slightly and draw a curve across to the right and up for the neck.','Lower the jug and hold still for a moment to make the head, then lift away.'],
+ free:['Jug high: fill to the line to mix the milk into the coffee.','Jug low: hold still for blobs, wiggle for layers, move to draw.','Raise the jug to cut thin lines through the foam.']};
+function showSteps(){$('#lSteps').innerHTML=STEPS[L.shape].map(t=>`<li>${t}</li>`).join('')}
+for(const[id,h]of[['#jHigh',true],['#jLow',false]]){const el=$(id);el.addEventListener('touchstart',e=>{e.preventDefault();setHigh(h)},{passive:false});el.addEventListener('click',()=>setHigh(h))}
+addEventListener('keydown',e=>{if(e.key==='Shift'&&!L.shift){L.shift=true;hint()}});addEventListener('keyup',e=>{if(e.key==='Shift'){L.shift=false;hint()}});
+$('#lServe').onclick=lServe;$('#lReset').onclick=lReset;$('#lShow').onchange=drawGuide;
+$('#lShapes').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;L.shape=b.dataset.s;$('#lShapes').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));lReset()};
+function openCafe(from){$('#cafeArt').innerHTML=cafeArt();$('#cafeIntro').textContent=from?`Back from ${from} with muddy boots, Pippin and Baxter flop under the table while the coffee machine hisses. Today, you're the barista.`:'Muddy boots by the door, two tired dogs under the table and a latte on order. Today, you\'re the barista.';show('cafe');T.on=false;csay('Tap the treat jar on the counter, then tap a dog to give them a biscuit.');lReset()}
+$('#navCafe').onclick=()=>openCafe();
+const T={on:false,n:{Pippin:0,Baxter:0}};
+function csay(t){$('#cafeSay').textContent=t}
+function jarTap(){T.on=!T.on;$('#jar').classList.toggle('on',T.on);csay(T.on?'Biscuit in hand. Now tap Pippin or Baxter!':'Lid back on the jar.')}
+function feed(g){const name=g.dataset.dog;if(!T.on){csay(`${name} looks hopefully at the treat jar. Tap the jar first.`);return}
+ T.on=false;$('#jar').classList.remove('on');T.n[name]++;
+ const sv=$('#cafeArt'),[tx,ty]=name==='Pippin'?[172,268]:[292,262];
+ const b=document.createElementNS('http://www.w3.org/2000/svg','g');b.innerHTML=bone();b.style.transition='transform .6s cubic-bezier(.3,-.4,.6,1)';b.style.transform='translate(525px,88px)';sv.appendChild(b);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.transform=`translate(${tx}px,${ty}px) rotate(200deg)`}));
+ setTimeout(()=>{b.remove();const h=g.querySelector('.hopper');h.classList.remove('happy');void h.getBoundingClientRect();h.classList.add('happy');
+  const n=T.n[name],other=name==='Pippin'?'Baxter':'Pippin';
+  const lines=name==='Pippin'?['Pippin catches it mid-air and crunches happily.','Pippin sits beautifully, then wolfs it down.','Pippin\'s tail is a blur. Another biscuit gone!']:['Baxter swallows it in one gulp, Labrador-style.','Baxter catches it and gives a happy little woof.','Baxter licks his lips and looks hopefully for more.'];
+  csay(lines[(n-1)%3]+(T.n[other]<n-1?` ${other} is looking a bit left out...`:''))},620)}
+$('#cafeArt').addEventListener('click',e=>{const j=e.target.closest('#jar'),d=e.target.closest('[data-dog]');if(j)jarTap();else if(d)feed(d)});
+$('#cafeArt').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const j=e.target.closest('#jar'),d=e.target.closest('[data-dog]');if(j||d){e.preventDefault();j?jarTap():feed(d)}}});
+
+// ---------- freestyle guessing ----------
+const GN=80;
+function grid(c){const d=c.getImageData(0,0,320,320).data,g=new Uint8Array(GN*GN);for(let y=0;y<GN;y++)for(let x=0;x<GN;x++)if(d[((y*4+2)*320+(x*4+2))*4+3]>128)g[y*GN+x]=1;return g}
+function bbox(g){let x0=GN,x1=-1,y0=GN,y1=-1,A=0;for(let i=0;i<GN*GN;i++)if(g[i]){const x=i%GN,y=(i/GN)|0;A++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}return{x0,x1,y0,y1,A,w:x1-x0+1,h:y1-y0+1}}
+let TPL=null;
+function templates(){if(TPL)return TPL;TPL={};const c=document.createElement('canvas');c.width=c.height=320;const k=c.getContext('2d');
+ for(const sh of['heart','tulip','rosetta','swan']){k.clearRect(0,0,320,320);k.fillStyle='#fff';tmplDraw(k,sh,true);const g=grid(k);TPL[sh]={g,b:bbox(g)}}return TPL}
+function nIoU(g,b,t){let I=0,U=0;const tb=t.b;for(let ty=tb.y0;ty<=tb.y1;ty++)for(let tx=tb.x0;tx<=tb.x1;tx++){const sx=b.x0+Math.floor((tx-tb.x0)*b.w/tb.w),sy=b.y0+Math.floor((ty-tb.y0)*b.h/tb.h),p=g[sy*GN+sx],q=t.g[ty*GN+tx];if(p&&q)I++;if(p||q)U++}return U?I/U:0}
+function dil(g,r=2){const o=new Uint8Array(GN*GN);for(let i=0;i<GN*GN;i++)if(g[i]){const x=i%GN,y=(i/GN)|0;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const X=x+dx,Y=y+dy;if(X>=0&&X<GN&&Y>=0&&Y<GN)o[Y*GN+X]=1}}return o}
+function comps(g){const lab=new Int32Array(GN*GN),out=[];for(let i=0;i<GN*GN;i++)if(g[i]&&!lab[i]){const id=out.length+1,st=[i];let n=0,sx=0,sy=0,x0=GN,x1=0,y0=GN,y1=0;lab[i]=id;
+ while(st.length){const j=st.pop(),x=j%GN,y=(j/GN)|0;n++;sx+=x;sy+=y;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+  const nb=[];if(x>0)nb.push(j-1);if(x<GN-1)nb.push(j+1);if(y>0)nb.push(j-GN);if(y<GN-1)nb.push(j+GN);for(const k of nb)if(g[k]&&!lab[k]){lab[k]=id;st.push(k)}}
+ out.push({n,cx:sx/n,cy:sy/n,w:x1-x0+1,h:y1-y0+1})}return out.filter(c=>c.n>=6).sort((a,b)=>b.n-a.n)}
+function guessDesign(){
+ const g=grid(mx),b=bbox(g);if(b.A<12)return{n:'a single tiny drop',l:'Pippin sniffs the cup hopefully. Was that it?'};
+ {let vr=0;for(const f of[.2,.3,.4]){const x=b.x0+Math.round(b.w*f);let r=0,on=0;for(let y=b.y0;y<=b.y1;y++){const v=g[y*GN+x];if(v&&!on)r++;on=v}vr=Math.max(vr,r)}
+ if(vr>=3){const T=templates();let bs=null,bv=0;for(const kk of['rosetta','swan']){const r=(b.h/b.w)/(T[kk].b.h/T[kk].b.w);if(r<.75||r>1.33)continue;const v=nIoU(dil(g),b,{g:T[kk].d||(T[kk].d=dil(T[kk].g)),b:T[kk].b});if(v>bv){bv=v;bs=kk}}if(bs&&bv>=.42)return{rosetta:{n:'a rosetta',l:'Proper barista stuff. Pippin thinks it looks like a fern frond.'},swan:{n:'a swan',l:'Baxter wonders if it lives on the Thames.'}}[bs]}}
+ const C=comps(g);
+ if(C.length>=4){const [big,...rest]=C;if(big.n>=2*rest[0].n&&rest.slice(0,4).every(c=>c.cy<big.cy))return{n:"one of Pippin's muddy paw prints",l:'Pippin inspects it closely and looks very guilty.'};
+  return pick([{n:'a string of fairy lights',l:'Just like the ones over the café window. Very festive.'},{n:'a trail of muddy paw prints',l:'Pippin and Baxter both look at the floor, then at each other.'}])}
+ if(C.length===2){const[a,c]=C,dx=Math.abs(a.cx-c.cx),dy=Math.abs(a.cy-c.cy);
+  if(dy>dx){const top=a.cy<c.cy?a:c,bot=top===a?c:a;if(top.w>=.95*bot.w&&top.h<bot.h)return{n:"one of Pippin's muddy paw prints",l:'Pippin inspects it closely and looks very guilty.'};if(top.n<bot.n)return{n:'a snowman',l:'Perfect for December. Baxter wants to know where the carrot nose is.'};return{n:'a mushroom with its cap knocked off',l:'Pippin sniffs it suspiciously. Edible?'}}
+  return pick([{n:'Pippin and Baxter, side by side',l:'The dogs look at each other, then back at the cup. Uncanny.'},{n:'a pair of eyes peeking out',l:'Pippin barks at it, just in case.'}])}
+ if(C.length===3)return{n:'a little cluster of puffballs',l:'Pippin is convinced he found them first.'};
+ // one main shape: profile features
+ let P=0;const rows=[];for(let y=b.y0;y<=b.y1;y++){let r=0;for(let x=b.x0;x<=b.x1;x++){const i=y*GN+x;if(g[i]){r++;if(!(x>0&&g[i-1]&&x<GN-1&&g[i+1]&&g[i-GN]&&g[i+GN]))P++}}rows.push(r)}
+ const t3=Math.max(1,Math.floor(rows.length/3)),av=a=>a.reduce((s,v)=>s+v,0)/Math.max(1,a.length),top=av(rows.slice(0,t3)),mid=av(rows.slice(t3,2*t3)),bot=av(rows.slice(2*t3));
+ const fill=b.A/(b.w*b.h),comp=4*Math.PI*b.A/(P*P),asp=b.h/b.w;
+ if(fill<.32||comp<.18){if(asp<.55)return pick([{n:'the Thames winding through a meadow',l:'Baxter would like to go for a swim in it.'},{n:'a snake in the grass',l:'Pippin backs away very slowly.'}]);if(asp>1.8)return pick([{n:"Pippin's wagging tail",l:'Pippin spins round to check his own tail is still there.'},{n:'a walking stick',l:'Ready for the next walk.'}]);return pick([{n:'a squiggle of happiness',l:'Pippin approves of squiggles.'},{n:'the route of your last walk',l:'Including the bit where Pippin went off after a pheasant.'}])}
+ const maxW=Math.max(...rows);let runsTop=0;for(let y=b.y0;y<b.y0+Math.max(2,Math.round(b.h*.4));y++){let r=0,on=0;for(let x=b.x0;x<=b.x1;x++){const v=g[y*GN+x];if(v&&!on)r++;on=v}runsTop=Math.max(runsTop,r)}
+ const sm=rows.map((v,i)=>(v+(rows[i-1]??v)+(rows[i+1]??v))/3);let waist=-1;for(let i=Math.floor(sm.length*.25);i<Math.ceil(sm.length*.75);i++){const up=Math.max(...sm.slice(0,i)),dn=Math.max(...sm.slice(i+1));if(sm[i]<.72*Math.min(up,dn)&&(waist<0||sm[i]<sm[waist]))waist=i}
+ let notch=false;for(let y=b.y0;y<b.y0+Math.max(2,Math.round(b.h*.15));y++){const mid=(b.x0+b.x1)>>1;let l=0,r=0,c=0;for(let x=b.x0;x<=b.x1;x++)if(g[y*GN+x]){if(Math.abs(x-mid)<=1)c++;else if(x<mid)l++;else r++}if(l&&r&&!c)notch=true}
+ if(runsTop>=3&&bot>.45*maxW)return{n:"one of Pippin's muddy paw prints",l:'Pippin inspects it closely and looks very guilty.'};
+ if(runsTop>=3)return{n:'a string of fairy lights',l:'Just like the ones over the café window. Very festive.'};
+ if(bot<.24*maxW&&top>.55*maxW&&asp>.8)return pick([{n:'a mushroom',l:'Pippin looks proud. Clearly he has taught you well. Is it a cep?'},{n:'a toadstool',l:'Pippin checks for white spots, just in case it\'s a fly agaric.'}]);
+ if(bot>1.6*top&&fill<.7&&waist<0)return pick([{n:'a Christmas tree',l:'All it needs is the fairy lights from the café window.'},{n:'a pine tree on the heath',l:'Baxter wants to know if there are squirrels in it.'}]);
+ if(waist>0){const upA=rows.slice(0,waist).reduce((s,v)=>s+v,0),dnA=rows.slice(waist).reduce((s,v)=>s+v,0),upM=Math.max(...rows.slice(0,waist)),dnM=Math.max(...rows.slice(waist));if(upM>=.95*dnM&&upA<dnA*1.1)return{n:"one of Pippin's muddy paw prints",l:'Pippin inspects it closely and looks very guilty.'};if(upA<dnA)return{n:'a snowman',l:'Perfect for December. Baxter wants to know where the carrot nose is.'};return{n:'a mushroom',l:'Pippin looks proud. Clearly he has taught you well.'}}
+ {const T=templates(),hits=[];for(const kk of['heart','tulip']){const ta=T[kk].b.h/T[kk].b.w,r=asp/ta;if(r<.78||r>1.28)continue;if(kk==='heart'&&!notch)continue;hits.push([kk,nIoU(g,b,T[kk])])}hits.sort((x,y)=>y[1]-x[1]);
+  if(hits[0]&&hits[0][1]>=(STROKE[hits[0][0]]?.42:.6))return{heart:{n:'a heart',l:'Baxter melts. Pippin pretends not to be moved, but his tail gives him away.'},tulip:{n:'a tulip',l:'Very fancy. The café owner raises an eyebrow, impressed.'},rosetta:{n:'a rosetta',l:'Proper barista stuff. Pippin thinks it looks like a fern frond.'},swan:{n:'a swan',l:'Baxter wonders if it lives on the Thames.'}}[hits[0][0]]}
+ if(top>1.6*bot&&bot>0&&asp>.6)return pick([{n:'a mushroom',l:'Pippin looks proud. Clearly he has taught you well. Is it a cep?'},{n:'a toadstool',l:'Pippin checks for white spots, just in case it\'s a fly agaric.'}]);
+ if(bot>1.6*top&&fill<.7)return pick([{n:'a Christmas tree',l:'All it needs is the fairy lights from the café window.'},{n:'a pine tree on the heath',l:'Baxter wants to know if there are squirrels in it.'}]);
+ if(asp>.75&&asp<1.33&&fill>.66)return pick([{n:'the full moon over Bernwood',l:'Pippin gives it a little howl.'},{n:'a giant puffball',l:'Pure white inside, hopefully.'},{n:'a dog biscuit',l:'Both dogs stare at it longingly.'}]);
+ if(asp>1.5)return pick([{n:'a feather',l:'Pippin is sure a pheasant dropped it.'},{n:'a ghost',l:'Baxter hides behind the table leg.'}]);
+ if(asp<.67)return pick([{n:'Pippin curled up asleep',l:'Pippin yawns. He agrees it\'s an excellent likeness.'},{n:'a fluffy cloud',l:'Hopefully not a rain cloud on walk day.'}]);
+ return pick([{n:'a sheep in a Thames-side field',l:'Pippin would very much like to meet it. Lead on, though.'},{n:'a cosy dog bed',l:'Both dogs try to climb into the cup.'}]);
+}
+
+// ---------- events ----------
+$('#navMap').onclick=()=>{renderHome();show('home')};
+$('#navGuide').onclick=()=>{show('guide');renderGuide()};
+$('#bBack').onclick=()=>{renderHome();show('home')};
+$('#bSniff').onclick=()=>sniff();
+$('#walkGrid').onclick=e=>{const b=e.target.closest('[data-w]');if(b)startWalk(+b.dataset.w)};
+$('#gGrid').onclick=e=>{const b=e.target.closest('[data-g]');if(b&&save.seen[b.dataset.g])openCard(b.dataset.g,-1,true)};
+function stageAct(e){const m=e.target.closest('.m'),p=e.target.closest('.pile');if(p)sniff(+p.dataset.i);else if(m)tapM(+m.dataset.i)}
+$('#stage').addEventListener('click',stageAct);
+$('#stage').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stageAct(e)}});
+$('#bPick').onclick=()=>decide(true);
+$('#bLeave').onclick=()=>decide(false);
+$('#bHint').onclick=()=>{if(!G.treats)return;G.treats--;const sp=SP[G.items[G.cur].id];$('#hintTxt').textContent=sp.h;$('#hintTxt').hidden=false;$('#bHint').disabled=true;$('#bHint').textContent=`Hint given (${G.treats} treat${G.treats===1?'':'s'} left)`};
+$('#card').addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeCard();else if(e.target.id==='card'&&!$('#res').hidden)closeCard()});
+$('#sumM').addEventListener('click',e=>{if(e.target.id==='sAgain'){$('#sumM').hidden=true;startWalk(G.wi)}else if(e.target.id==='sCafe'){$('#sumM').hidden=true;openCafe(G.w.n)}else if(e.target.id==='sMap'){$('#sumM').hidden=true;renderHome();show('home')}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#card').hidden&&!$('#res').hidden)closeCard()}});
+
+{const gp=document.getElementById('gPip');if(gp)gp.innerHTML=pippin()}
+const H=window.claude?.hot;
+function start(d){load(d);renderHome();show('home')}
+H?.snapshot?.(()=>save);
+H?.ready?H.ready(start):start(H?.data??{});
+}
+</script>
+<script>
+{
+const K='pippinHunt.unwrapped',g=document.getElementById('gift'),box=document.getElementById('gbox'),card=document.getElementById('gcard'),go=document.getElementById('gopen'),cv=document.getElementById('gsnow'),cx=cv.getContext('2d');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,Ht=0,flakes=[],conf=[],raf=0,running=false;
+function size(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;Ht=innerHeight;cv.width=W*d;cv.height=Ht*d;cx.setTransform(d,0,0,d,0,0);flakes=Array.from({length:Math.round(W*Ht/8000)},()=>({x:Math.random()*W,y:Math.random()*Ht,r:1+Math.random()*2.6,s:.3+Math.random()*.9,p:Math.random()*6.3}))}
+function tick(){
+  cx.clearRect(0,0,W,Ht);cx.fillStyle='rgba(255,255,255,.85)';
+  for(const f of flakes){f.y+=f.s;f.p+=.01;f.x+=Math.sin(f.p)*.4;if(f.y>Ht+5){f.y=-5;f.x=Math.random()*W}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}
+  conf=conf.filter(c=>c.y<Ht+30&&c.life-->0);
+  for(const c of conf){c.vy+=.18;c.vx*=.99;c.x+=c.vx;c.y+=c.vy;c.a+=c.va;cx.save();cx.translate(c.x,c.y);cx.rotate(c.a);cx.fillStyle=c.c;cx.fillRect(-c.w/2,-c.h/2,c.w,c.h*Math.abs(Math.cos(c.a*1.3))+1);cx.restore()}
+  if(running)raf=requestAnimationFrame(tick);
+}
+function burst(){const r=box.getBoundingClientRect(),ox=r.left+r.width/2,oy=r.top+r.height/2,C=['#c8261b','#fbf4e2','#f4c430','#ffe07a','#2f7048'];for(let i=0;i<170;i++){const a=Math.random()*6.3,v=4+Math.random()*9;conf.push({x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-5,a:Math.random()*6,va:(Math.random()-.5)*.4,w:6+Math.random()*6,h:8+Math.random()*8,c:C[i%C.length],life:260})}}
+function popCard(){card.hidden=false;void card.offsetWidth;card.classList.add('pop');go.focus({preventScroll:true})}
+function show(){
+  g.hidden=false;g.classList.remove('bye','opened','rm');card.hidden=true;card.classList.remove('pop');conf=[];
+  document.documentElement.classList.add('gifting');
+  if(RM){g.classList.add('opened','rm');popCard();return}
+  size();running=true;cancelAnimationFrame(raf);tick();
+}
+box.addEventListener('click',()=>{if(g.classList.contains('opened'))return;g.classList.add('opened');setTimeout(burst,650);setTimeout(popCard,1150)});
+go.addEventListener('click',()=>{
+  try{localStorage.setItem(K,'1')}catch(e){}
+  g.classList.add('bye');
+  setTimeout(()=>{g.hidden=true;running=false;cancelAnimationFrame(raf);conf=[];document.documentElement.classList.remove('gifting')},RM?0:800);
+});
+document.getElementById('rewrap').addEventListener('click',()=>{try{localStorage.removeItem(K)}catch(e){}scrollTo(0,0);show()});
+addEventListener('resize',()=>{if(running)size()});
+g.addEventListener('touchmove',e=>{if(!card.contains(e.target))e.preventDefault()},{passive:false});
+if(!g.hidden)show();
+}
+</script>
+<div id="inst" hidden role="region" aria-label="Install this game">
+  <img src="icon-192.png" alt="">
+  <p id="instTxt"></p>
+  <button id="instGo" hidden>Install</button>
+  <button id="instX" aria-label="Dismiss">&times;</button>
+</div>
+<script>
+{
+// Offline + install support. Only runs once the game is hosted on its own (not inside a preview frame).
+const top_=(()=>{try{return window.top===window}catch(e){return false}})();
+const hosted=window.__forceHosted||(top_&&location.protocol==='https:');
+if('serviceWorker' in navigator&&top_&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+const box=document.getElementById('inst'),txt=document.getElementById('instTxt'),go=document.getElementById('instGo'),K='pippinHunt.installDismissed';
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let dismissed=false;try{dismissed=localStorage.getItem(K)==='1'}catch(e){}
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let deferred=null;
+if(hosted&&!standalone&&!dismissed){
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;txt.innerHTML='Add <b>Pippin\'s Mushroom Hunt</b> to your home screen to play offline.';go.hidden=false;box.hidden=false});
+  if(ios){txt.innerHTML='Play offline: tap <b>Share</b>, then <b>Add to Home Screen</b>.';box.hidden=false}
+}
+go.addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;box.hidden=true});
+document.getElementById('instX').addEventListener('click',()=>{box.hidden=true;try{localStorage.setItem(K,'1')}catch(e){}});
+addEventListener('appinstalled',()=>{box.hidden=true});
+}
+</script>
+</body>
+</html>
