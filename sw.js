@@ -1,7 +1,8 @@
 // Pippin's Mushroom Hunt: offline service worker.
 // When you upload new versions of any files, change VERSION (e.g. 'v2') so installed copies update.
 const VERSION = 'v1';
-const CACHE = 'pippins-mushroom-hunt-' + VERSION;
+const PREFIX = 'pippins-mushroom-hunt-';   // other apps on the same address keep their own copies
+const CACHE = PREFIX + VERSION;
 const FILES = [
   './',
   './index.html',
@@ -20,7 +21,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== FONT_CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== CACHE && k !== FONT_CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
